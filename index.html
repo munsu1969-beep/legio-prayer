@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>레지오활동</title>
+  <meta name="theme-color" content="#2e5b88">
+  <meta name="description" content="레지오활동 기도 횟수를 기록하는 카운터">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="레지오활동">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --surface-muted: #f3eee5;
+      --text: #1f242b;
+      --text-sub: #676e78;
+      --accent: #2e5b88;
+      --accent-soft: #e9f0f7;
+      --gold: #9d7b3c;
+      --border: #e6dfd2;
+      --danger: #b84444;
+      --danger-soft: #fbeeee;
+      --shadow: 0 2px 10px rgba(31, 36, 43, 0.05);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #13171d;
+        --surface: #1c222b;
+        --surface-muted: #242b36;
+        --text: #f2efe9;
+        --text-sub: #9ea6b2;
+        --accent: #7aa7d6;
+        --accent-soft: #223041;
+        --gold: #d4b06a;
+        --border: #2d3542;
+        --danger: #e27878;
+        --danger-soft: #3a2326;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      line-height: 1.4;
+      min-height: 100dvh;
+    }
+
+    .app {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 18px 16px calc(92px + env(safe-area-inset-bottom));
+    }
+
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-wrap {
+      min-width: 0;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: 'Hahmlet', 'Pretendard', serif;
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .summary-pill {
+      flex-shrink: 0;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .summary-pill .num {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-size: 15px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin: 0 0 10px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.15s ease;
+    }
+
+    .item-card.has-count {
+      border-color: color-mix(in srgb, var(--accent) 32%, var(--border));
+    }
+
+    .item-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      min-width: 0;
+      word-break: keep-all;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-step {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease, background-color 0.12s ease;
+    }
+
+    .btn-step:active {
+      transform: scale(0.93);
+    }
+
+    .btn-step.plus {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-step.minus:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .count-btn {
+      min-width: 44px;
+      height: 40px;
+      padding: 0 6px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 19px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    .count-btn.zero {
+      color: var(--text-sub);
+      font-weight: 500;
+    }
+
+    .count-btn:active {
+      background: var(--surface-muted);
+    }
+
+    .count-btn.bump {
+      animation: bump 0.2s ease;
+    }
+
+    @keyframes bump {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.18); color: var(--accent); }
+      100% { transform: scale(1); }
+    }
+
+    .more-wrap {
+      margin-top: 16px;
+    }
+
+    .more-toggle {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px dashed var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .more-toggle .left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .more-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .chevron {
+      transition: transform 0.2s ease;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .more-toggle[aria-expanded="true"] .chevron {
+      transform: rotate(180deg);
+    }
+
+    .extra-panel {
+      margin-top: 10px;
+      display: none;
+    }
+
+    .extra-panel.open {
+      display: block;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+
+    .bottom-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bar-btn {
+      flex: 1;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .bar-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .bar-btn.danger {
+      flex: 0 0 auto;
+      padding: 0 14px;
+      color: var(--danger);
+      background: var(--danger-soft);
+      border-color: transparent;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 340px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal h2 {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .modal p {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    .modal input[type="number"] {
+      width: 100%;
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .modal textarea {
+      width: 100%;
+      height: 180px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      font-family: 'Pretendard', sans-serif;
+      font-size: 14px;
+      padding: 10px 12px;
+      resize: none;
+      margin-bottom: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(10px);
+      background: var(--text);
+      color: var(--bg);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title-wrap">
+        <div class="eyebrow">✝️ 매일 기도 · 활동 기록</div>
+        <h1>레지오활동</h1>
+      </div>
+      <div class="summary-pill" aria-live="polite">
+        총 <span class="num" id="totalCount">0</span>회
+      </div>
+    </header>
+
+    <div class="section-label">
+      <span>기본 기도 (6)</span>
+      <span>숫자를 누르면 직접 입력</span>
+    </div>
+    <div class="grid" id="primaryGrid"></div>
+
+    <div class="more-wrap">
+      <button type="button" class="more-toggle" id="moreToggle" aria-expanded="false" aria-controls="extraPanel">
+        <span class="left">
+          <span>추가 항목 더보기 (8)</span>
+          <span class="more-badge" id="extraSummary" style="display:none;"></span>
+        </span>
+        <span class="chevron">▼</span>
+      </button>
+      <div class="extra-panel" id="extraPanel">
+        <div class="grid" id="extraGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <button type="button" class="bar-btn" id="toggleTabBtn">추가 항목 열기</button>
+      <button type="button" class="bar-btn primary" id="copyReportBtn">요약 보기</button>
+      <button type="button" class="bar-btn danger" id="resetBtn">초기화</button>
+    </div>
+  </div>
+
+  <!-- 숫자 직접 수정 모달 -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h2 id="editTitle">횟수 수정</h2>
+      <p>원하는 숫자를 입력해 주세요.</p>
+      <input type="number" id="editInput" min="0" max="9999" inputmode="numeric" />
+      <div class="modal-actions">
+        <button type="button" class="bar-btn" id="editCancel">취소</button>
+        <button type="button" class="bar-btn primary" id="editSave">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 초기화 확인 모달 -->
+  <div class="modal-backdrop" id="resetModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h2>전체 초기화</h2>
+      <p>모든 항목의 기도 횟수를 0으로 초기화할까요?</p>
+      <div class="modal-actions">
+        <button type="button" class="bar-btn" id="resetCancel">취소</button>
+        <button type="button" class="bar-btn danger" style="flex:1;" id="resetConfirm">0으로 초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 요약 보기 모달 -->
+  <div class="modal-backdrop" id="copyModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h2>레지오활동 요약</h2>
+      <p>아래 글자를 길게 눌러 복사하세요.</p>
+      <textarea id="copyText" readonly></textarea>
+      <div class="modal-actions">
+        <button type="button" class="bar-btn" id="copySelect">전체 선택</button>
+        <button type="button" class="bar-btn primary" id="copyClose">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const PRIMARY_ITEMS = [
+      { key: 'prayer_rosary', label: '묵주기도', initial: 10 },
+      { key: 'prayer_gospel', label: '복음묵상', initial: 4 },
+      { key: 'prayer_weekday_mass', label: '평일미사', initial: 0 },
+      { key: 'prayer_nature', label: '자연보호', initial: 2 },
+      { key: 'prayer_witness', label: '신앙증거활동', initial: 5 },
+      { key: 'prayer_family', label: '가정성화를 위한 기도', initial: 2 }
+    ];
+
+    const EXTRA_ITEMS = [
+      { key: 'prayer_sick', label: '교우환자기도', initial: 0 },
+      { key: 'prayer_benediction', label: '성체강복 참례', initial: 0 },
+      { key: 'prayer_marian_mass', label: '성모신심미사', initial: 0 },
+      { key: 'prayer_pilgrimage', label: '성지방문', initial: 0 },
+      { key: 'prayer_adoration', label: '성체조배', initial: 0 },
+      { key: 'prayer_yeondo', label: '연도', initial: 0 },
+      { key: 'prayer_stations', label: '십자가의 길', initial: 0 },
+      { key: 'prayer_parish', label: '본당협조', initial: 0 }
+    ];
+
+    const ALL_ITEMS = [...PRIMARY_ITEMS, ...EXTRA_ITEMS];
+    const counts = {};
+    let editingKey = null;
+
+    function loadCount(item) {
+      try {
+        const saved = localStorage.getItem(item.key);
+        if (saved !== null) {
+          const parsed = parseInt(saved, 10);
+          if (!Number.isNaN(parsed) && parsed >= 0) return parsed;
+        }
+      } catch (e) {}
+      return item.initial;
+    }
+
+    function saveCount(key, value) {
+      counts[key] = value;
+      try {
+        localStorage.setItem(key, String(value));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function createCard(item) {
+      const card = document.createElement('div');
+      card.className = 'item-card';
+      card.dataset.key = item.key;
+
+      const nameEl = document.createElement('div');
+      nameEl.className = 'item-name';
+      nameEl.textContent = item.label;
+
+      const controls = document.createElement('div');
+      controls.className = 'controls';
+
+      const minusBtn = document.createElement('button');
+      minusBtn.type = 'button';
+      minusBtn.className = 'btn-step minus';
+      minusBtn.textContent = '−';
+      minusBtn.setAttribute('aria-label', `${item.label} 감소`);
+
+      const countBtn = document.createElement('button');
+      countBtn.type = 'button';
+      countBtn.className = 'count-btn';
+      countBtn.setAttribute('aria-label', `${item.label} 횟수 수정`);
+
+      const plusBtn = document.createElement('button');
+      plusBtn.type = 'button';
+      plusBtn.className = 'btn-step plus';
+      plusBtn.textContent = '+';
+      plusBtn.setAttribute('aria-label', `${item.label} 증가`);
+
+      minusBtn.addEventListener('click', () => {
+        const next = Math.max(0, counts[item.key] - 1);
+        saveCount(item.key, next);
+        updateUI(item.key, true);
+      });
+
+      plusBtn.addEventListener('click', () => {
+        const next = counts[item.key] + 1;
+        saveCount(item.key, next);
+        updateUI(item.key, true);
+      });
+
+      countBtn.addEventListener('click', () => {
+        editingKey = item.key;
+        document.getElementById('editTitle').textContent = item.label;
+        const input = document.getElementById('editInput');
+        input.value = String(counts[item.key]);
+        document.getElementById('editModal').classList.add('open');
+        setTimeout(() => {
+          input.focus();
+          input.select();
+        }, 50);
+      });
+
+      controls.append(minusBtn, countBtn, plusBtn);
+      card.append(nameEl, controls);
+      return card;
+    }
+
+    function updateUI(animateKey = null, animate = false) {
+      let total = 0;
+      let extraTotal = 0;
+
+      ALL_ITEMS.forEach((item) => {
+        const val = counts[item.key];
+        total += val;
+        if (EXTRA_ITEMS.some((e) => e.key === item.key)) {
+          extraTotal += val;
+        }
+
+        const card = document.querySelector(`.item-card[data-key="${item.key}"]`);
+        if (!card) return;
+        const countBtn = card.querySelector('.count-btn');
+        const minusBtn = card.querySelector('.minus');
+
+        countBtn.textContent = String(val);
+        countBtn.classList.toggle('zero', val === 0);
+        card.classList.toggle('has-count', val > 0);
+        minusBtn.disabled = val <= 0;
+
+        if (animate && animateKey === item.key) {
+          countBtn.classList.remove('bump');
+          void countBtn.offsetWidth;
+          countBtn.classList.add('bump');
+        }
+      });
+
+      document.getElementById('totalCount').textContent = String(total);
+
+      const extraSummary = document.getElementById('extraSummary');
+      if (extraTotal > 0) {
+        extraSummary.textContent = `기록 ${extraTotal}회`;
+        extraSummary.style.display = 'inline-block';
+      } else {
+        extraSummary.style.display = 'none';
+      }
+    }
+
+    function setExtraOpen(open) {
+      const panel = document.getElementById('extraPanel');
+      const toggle = document.getElementById('moreToggle');
+      const barBtn = document.getElementById('toggleTabBtn');
+      panel.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      barBtn.textContent = open ? '추가 항목 접기' : '추가 항목 열기';
+      try {
+        sessionStorage.setItem('prayer_extra_open', open ? '1' : '0');
+      } catch (e) {}
+    }
+
+    function buildSummaryText() {
+      const lines = ALL_ITEMS
+        .filter((item) => counts[item.key] > 0)
+        .map((item) => `${item.label} ${counts[item.key]}`);
+      if (lines.length === 0) {
+        return '기록된 기도 항목이 없습니다.';
+      }
+      return lines.join('\n');
+    }
+
+    function init() {
+      const primaryGrid = document.getElementById('primaryGrid');
+      const extraGrid = document.getElementById('extraGrid');
+
+      PRIMARY_ITEMS.forEach((item) => {
+        counts[item.key] = loadCount(item);
+        primaryGrid.appendChild(createCard(item));
+      });
+
+      EXTRA_ITEMS.forEach((item) => {
+        counts[item.key] = loadCount(item);
+        extraGrid.appendChild(createCard(item));
+      });
+
+      updateUI();
+
+      try {
+        const wasOpen = sessionStorage.getItem('prayer_extra_open') === '1';
+        setExtraOpen(wasOpen);
+      } catch (e) {
+        setExtraOpen(false);
+      }
+
+      document.getElementById('moreToggle').addEventListener('click', () => {
+        const isOpen = document.getElementById('extraPanel').classList.contains('open');
+        setExtraOpen(!isOpen);
+      });
+
+      document.getElementById('toggleTabBtn').addEventListener('click', () => {
+        const isOpen = document.getElementById('extraPanel').classList.contains('open');
+        setExtraOpen(!isOpen);
+        if (!isOpen) {
+          document.getElementById('moreToggle').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+
+      document.getElementById('editCancel').addEventListener('click', () => {
+        document.getElementById('editModal').classList.remove('open');
+      });
+
+      document.getElementById('editSave').addEventListener('click', () => {
+        if (!editingKey) return;
+        const val = parseInt(document.getElementById('editInput').value, 10);
+        const safe = Number.isNaN(val) || val < 0 ? 0 : Math.min(9999, val);
+        saveCount(editingKey, safe);
+        updateUI(editingKey, true);
+        document.getElementById('editModal').classList.remove('open');
+      });
+
+      document.getElementById('editInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          document.getElementById('editSave').click();
+        }
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        document.getElementById('resetModal').classList.add('open');
+      });
+
+      document.getElementById('resetCancel').addEventListener('click', () => {
+        document.getElementById('resetModal').classList.remove('open');
+      });
+
+      document.getElementById('resetConfirm').addEventListener('click', () => {
+        ALL_ITEMS.forEach((item) => saveCount(item.key, 0));
+        updateUI();
+        document.getElementById('resetModal').classList.remove('open');
+        showToast('모든 횟수를 0으로 초기화했어요');
+      });
+
+      document.getElementById('copyReportBtn').addEventListener('click', () => {
+        const ta = document.getElementById('copyText');
+        ta.value = buildSummaryText();
+        document.getElementById('copyModal').classList.add('open');
+      });
+
+      document.getElementById('copyClose').addEventListener('click', () => {
+        document.getElementById('copyModal').classList.remove('open');
+      });
+
+      document.getElementById('copySelect').addEventListener('click', () => {
+        const ta = document.getElementById('copyText');
+        ta.focus();
+        ta.select();
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
