@@ -1,0 +1,21 @@
+{
+  "name": "레지오활동",
+  "short_name": "레지오활동",
+  "description": "레지오활동 기도 횟수를 기록하는 카운터",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf7f2",
+  "theme_color": "#2e5b88",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
