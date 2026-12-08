@@ -168,6 +168,39 @@
       word-break: keep-all;
     }
 
+    .item-name-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 40px;
+      margin: 0;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-muted);
+      border: 1px solid transparent;
+      border-bottom: 1.5px dashed var(--border);
+      border-radius: 10px;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .item-name-input::placeholder {
+      color: var(--text-sub);
+      font-weight: 500;
+      opacity: 0.75;
+    }
+
+    .item-name-input:focus {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      border-bottom-style: solid;
+      border-bottom-width: 1.5px;
+    }
+
     .controls {
       display: flex;
       align-items: center;
@@ -453,7 +486,7 @@
     </header>
 
     <div class="section-label">
-      <span>기본 기도 (6)</span>
+      <span>기본 기도 (7)</span>
       <span>숫자를 누르면 직접 입력</span>
     </div>
     <div class="grid" id="primaryGrid"></div>
@@ -497,7 +530,7 @@
   <div class="modal-backdrop" id="resetModal">
     <div class="modal" role="dialog" aria-modal="true">
       <h2>전체 초기화</h2>
-      <p>모든 항목의 기도 횟수를 0으로 초기화할까요?</p>
+      <p>모든 항목의 기도 횟수를 0으로 초기화할까요? 직접 입력한 항목 이름은 그대로 남습니다.</p>
       <div class="modal-actions">
         <button type="button" class="bar-btn" id="resetCancel">취소</button>
         <button type="button" class="bar-btn danger" style="flex:1;" id="resetConfirm">0으로 초기화</button>
@@ -527,7 +560,8 @@
       { key: 'prayer_weekday_mass', label: '평일미사', initial: 0 },
       { key: 'prayer_nature', label: '자연보호', initial: 2 },
       { key: 'prayer_witness', label: '신앙증거활동', initial: 5 },
-      { key: 'prayer_family', label: '가정성화를 위한 기도', initial: 2 }
+      { key: 'prayer_family', label: '가정성화를 위한 기도', initial: 2 },
+      { key: 'prayer_custom_1', label: '', initial: 0, editableTitle: true }
     ];
 
     const EXTRA_ITEMS = [
@@ -544,6 +578,29 @@
     const ALL_ITEMS = [...PRIMARY_ITEMS, ...EXTRA_ITEMS];
     const counts = {};
     let editingKey = null;
+
+    const CUSTOM_TITLE_KEY = 'prayer_custom_1_label';
+    const CUSTOM_TITLE_PLACEHOLDER = '직접 입력';
+
+    function loadCustomTitle() {
+      try {
+        return localStorage.getItem(CUSTOM_TITLE_KEY) || '';
+      } catch (e) {}
+      return '';
+    }
+
+    function saveCustomTitle(value) {
+      try {
+        localStorage.setItem(CUSTOM_TITLE_KEY, value);
+      } catch (e) {}
+    }
+
+    function itemTitle(item) {
+      if (item.editableTitle) {
+        return loadCustomTitle().trim() || CUSTOM_TITLE_PLACEHOLDER;
+      }
+      return item.label;
+    }
 
     function loadCount(item) {
       try {
@@ -576,9 +633,20 @@
       card.className = 'item-card';
       card.dataset.key = item.key;
 
-      const nameEl = document.createElement('div');
-      nameEl.className = 'item-name';
-      nameEl.textContent = item.label;
+      let nameEl;
+      if (item.editableTitle) {
+        nameEl = document.createElement('input');
+        nameEl.type = 'text';
+        nameEl.className = 'item-name-input';
+        nameEl.placeholder = '항목 이름 입력';
+        nameEl.maxLength = 30;
+        nameEl.value = loadCustomTitle();
+        nameEl.setAttribute('aria-label', '기도 항목 이름 입력');
+      } else {
+        nameEl = document.createElement('div');
+        nameEl.className = 'item-name';
+        nameEl.textContent = item.label;
+      }
 
       const controls = document.createElement('div');
       controls.className = 'controls';
@@ -587,18 +655,30 @@
       minusBtn.type = 'button';
       minusBtn.className = 'btn-step minus';
       minusBtn.textContent = '−';
-      minusBtn.setAttribute('aria-label', `${item.label} 감소`);
 
       const countBtn = document.createElement('button');
       countBtn.type = 'button';
       countBtn.className = 'count-btn';
-      countBtn.setAttribute('aria-label', `${item.label} 횟수 수정`);
 
       const plusBtn = document.createElement('button');
       plusBtn.type = 'button';
       plusBtn.className = 'btn-step plus';
       plusBtn.textContent = '+';
-      plusBtn.setAttribute('aria-label', `${item.label} 증가`);
+
+      function syncAriaLabels() {
+        const title = itemTitle(item);
+        minusBtn.setAttribute('aria-label', `${title} 감소`);
+        countBtn.setAttribute('aria-label', `${title} 횟수 수정`);
+        plusBtn.setAttribute('aria-label', `${title} 증가`);
+      }
+      syncAriaLabels();
+
+      if (item.editableTitle) {
+        nameEl.addEventListener('input', () => {
+          saveCustomTitle(nameEl.value);
+          syncAriaLabels();
+        });
+      }
 
       minusBtn.addEventListener('click', () => {
         const next = Math.max(0, counts[item.key] - 1);
@@ -614,7 +694,7 @@
 
       countBtn.addEventListener('click', () => {
         editingKey = item.key;
-        document.getElementById('editTitle').textContent = item.label;
+        document.getElementById('editTitle').textContent = itemTitle(item);
         const input = document.getElementById('editInput');
         input.value = String(counts[item.key]);
         document.getElementById('editModal').classList.add('open');
@@ -683,7 +763,7 @@
     function buildSummaryText() {
       const lines = ALL_ITEMS
         .filter((item) => counts[item.key] > 0)
-        .map((item) => `${item.label} ${counts[item.key]}`);
+        .map((item) => `${itemTitle(item)} ${counts[item.key]}`);
       if (lines.length === 0) {
         return '기록된 기도 항목이 없습니다.';
       }
