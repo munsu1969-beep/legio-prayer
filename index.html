@@ -59,6 +59,7 @@
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
       line-height: 1.4;
       min-height: 100dvh;
+      overflow-x: hidden;
     }
 
     .app {
@@ -132,7 +133,7 @@
 
     .grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 10px;
     }
 
@@ -153,6 +154,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      min-width: 0;
+      width: 100%;
       transition: border-color 0.15s ease;
     }
 
@@ -169,8 +172,10 @@
     }
 
     .item-name-input {
-      flex: 1 1 auto;
+      flex: 1 1 0%;
+      width: 100%;
       min-width: 0;
+      max-width: 100%;
       min-height: 40px;
       margin: 0;
       padding: 6px 8px;
@@ -471,6 +476,31 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+
+    /* 좁은 모바일 화면: 제목과 카운트가 한 화면에 편안히 들어오도록 조정 */
+    @media (max-width: 400px) {
+      .item-card {
+        padding: 11px 12px;
+      }
+
+      .controls {
+        gap: 4px;
+      }
+
+      .btn-step {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        font-size: 18px;
+      }
+
+      .count-btn {
+        min-width: 36px;
+        height: 36px;
+        padding: 0 4px;
+        font-size: 18px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -637,6 +667,7 @@
       if (item.editableTitle) {
         nameEl = document.createElement('input');
         nameEl.type = 'text';
+        nameEl.size = 1;
         nameEl.className = 'item-name-input';
         nameEl.placeholder = '항목 이름 입력';
         nameEl.maxLength = 30;
