@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>레지오활동</title>
   <meta name="theme-color" content="#2e5b88">
-  <meta name="description" content="레지오활동 기도 횟수를 기록하는 카운터">
+  <meta name="description" content="레지오활동 기도 횟수를 기록하고 뗏세라 기도문을 보는 앱">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -23,10 +23,12 @@
       --accent: #2e5b88;
       --accent-soft: #e9f0f7;
       --gold: #9d7b3c;
+      --gold-soft: #f6f0e3;
       --border: #e6dfd2;
       --danger: #b84444;
       --danger-soft: #fbeeee;
       --shadow: 0 2px 10px rgba(31, 36, 43, 0.05);
+      --prayer-size: 16px;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -39,6 +41,7 @@
         --accent: #7aa7d6;
         --accent-soft: #223041;
         --gold: #d4b06a;
+        --gold-soft: #2c271d;
         --border: #2d3542;
         --danger: #e27878;
         --danger-soft: #3a2326;
@@ -56,7 +59,7 @@
       padding: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
       line-height: 1.4;
       min-height: 100dvh;
       overflow-x: hidden;
@@ -73,8 +76,8 @@
       align-items: flex-end;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 16px;
-      padding-bottom: 14px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
 
@@ -119,6 +122,51 @@
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       font-size: 15px;
+    }
+
+    /* 상단 메인 탭 */
+    .main-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      background: var(--surface-muted);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .main-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      height: 40px;
+      padding: 0 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .main-tab.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(31, 36, 43, 0.08);
+    }
+
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
     }
 
     .section-label {
@@ -333,6 +381,222 @@
       display: block;
     }
 
+    /* 뗏세라 기도문 영역 */
+    .prayer-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .prayer-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .prayer-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .prayer-pill {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .prayer-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .font-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .font-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .font-btn:active {
+      background: var(--surface-muted);
+    }
+
+    .prayer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .prayer-card.hidden {
+      display: none;
+    }
+
+    .prayer-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .prayer-card-title {
+      margin: 0;
+      font-family: 'Hahmlet', 'Pretendard', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .prayer-card-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+      background: var(--gold-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .prayer-body {
+      font-size: var(--prayer-size);
+      line-height: 1.78;
+      color: var(--text);
+      word-break: keep-all;
+    }
+
+    .prayer-line {
+      margin: 0 0 8px;
+    }
+
+    .prayer-line:last-child {
+      margin-bottom: 0;
+    }
+
+    .prayer-gap {
+      height: 10px;
+    }
+
+    .sym {
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    .sym-cross {
+      color: var(--gold);
+    }
+
+    .sym-lead {
+      color: var(--accent);
+    }
+
+    .sym-resp {
+      color: var(--gold);
+    }
+
+    .sym-all {
+      color: var(--accent);
+    }
+
+    .prayer-note {
+      font-size: 0.88em;
+      color: var(--text-sub);
+      margin: 8px 0;
+    }
+
+    .mystery-box {
+      margin: 14px 0;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--gold-soft);
+      border: 1px solid color-mix(in srgb, var(--gold) 28%, var(--border));
+    }
+
+    .mystery-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+      margin: 0 0 6px;
+    }
+
+    .mystery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .mystery-item {
+      font-size: 13px;
+      color: var(--text);
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--surface) 75%, transparent);
+    }
+
+    .mystery-item.today {
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .prayer-subhead {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+      margin: 16px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .prayer-subhead::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .prayer-source {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-sub);
+      margin: 4px 0 8px;
+    }
+
     .bottom-bar {
       position: fixed;
       left: 0;
@@ -354,6 +618,10 @@
       gap: 8px;
     }
 
+    .bottom-inner.hidden {
+      display: none;
+    }
+
     .bar-btn {
       flex: 1;
       height: 44px;
@@ -361,6 +629,7 @@
       border: 1px solid var(--border);
       background: var(--surface-muted);
       color: var(--text);
+      font-family: inherit;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
@@ -477,7 +746,7 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* 좁은 모바일 화면: 제목과 카운트가 한 화면에 편안히 들어오도록 조정 */
+    /* 좁은 모바일 화면 */
     @media (max-width: 400px) {
       .item-card {
         padding: 11px 12px;
@@ -500,6 +769,10 @@
         padding: 0 4px;
         font-size: 18px;
       }
+
+      .prayer-card {
+        padding: 15px 14px;
+      }
     }
   </style>
 </head>
@@ -515,31 +788,246 @@
       </div>
     </header>
 
-    <div class="section-label">
-      <span>기본 기도 (7)</span>
-      <span>숫자를 누르면 직접 입력</span>
-    </div>
-    <div class="grid" id="primaryGrid"></div>
-
-    <div class="more-wrap">
-      <button type="button" class="more-toggle" id="moreToggle" aria-expanded="false" aria-controls="extraPanel">
-        <span class="left">
-          <span>추가 항목 더보기 (8)</span>
-          <span class="more-badge" id="extraSummary" style="display:none;"></span>
-        </span>
-        <span class="chevron">▼</span>
+    <nav class="main-tabs" role="tablist" aria-label="화면 전환">
+      <button type="button" class="main-tab active" id="tabActivity" role="tab" aria-selected="true" aria-controls="activityView">
+        📝 활동 기록
       </button>
-      <div class="extra-panel" id="extraPanel">
-        <div class="grid" id="extraGrid"></div>
+      <button type="button" class="main-tab" id="tabPrayer" role="tab" aria-selected="false" aria-controls="prayerView">
+        📿 뗏세라
+      </button>
+      <button type="button" class="main-tab" id="tabFrank" role="tab" aria-selected="false" aria-controls="frankView">
+        ✝️ 프랭크 더프
+      </button>
+    </nav>
+
+    <!-- 활동 기록 화면 -->
+    <section class="view-panel active" id="activityView" role="tabpanel" aria-labelledby="tabActivity">
+      <div class="section-label">
+        <span>기본 기도 (7)</span>
+        <span>숫자를 누르면 직접 입력</span>
       </div>
-    </div>
+      <div class="grid" id="primaryGrid"></div>
+
+      <div class="more-wrap">
+        <button type="button" class="more-toggle" id="moreToggle" aria-expanded="false" aria-controls="extraPanel">
+          <span class="left">
+            <span>추가 항목 더보기 (8)</span>
+            <span class="more-badge" id="extraSummary" style="display:none;"></span>
+          </span>
+          <span class="chevron">▼</span>
+        </button>
+        <div class="extra-panel" id="extraPanel">
+          <div class="grid" id="extraGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 뗏세라 기도문 화면 -->
+    <section class="view-panel" id="prayerView" role="tabpanel" aria-labelledby="tabPrayer">
+      <div class="prayer-toolbar">
+        <div class="prayer-pills" role="tablist" aria-label="뗏세라 기도 순서">
+          <button type="button" class="prayer-pill active" data-section="start">시작 기도</button>
+          <button type="button" class="prayer-pill" data-section="catena">까떼나</button>
+          <button type="button" class="prayer-pill" data-section="end">마침 기도</button>
+          <button type="button" class="prayer-pill" data-section="all">전체 보기</button>
+        </div>
+        <div class="font-controls" aria-label="글자 크기 조절">
+          <button type="button" class="font-btn" id="fontDown" aria-label="글자 작게">가-</button>
+          <button type="button" class="font-btn" id="fontUp" aria-label="글자 크게">가+</button>
+        </div>
+      </div>
+
+      <!-- 1. 시작 기도 -->
+      <article class="prayer-card" data-prayer-card="start">
+        <div class="prayer-card-head">
+          <h2 class="prayer-card-title">1. 시작 기도</h2>
+          <span class="prayer-card-tag">성령 기도 · 묵주기도</span>
+        </div>
+        <div class="prayer-body">
+          <p class="prayer-line"><span class="sym sym-cross">╋</span>성부와 성자와 성령의 이름으로.</p>
+          <p class="prayer-line"><span class="sym sym-all">◎</span>아멘.</p>
+          <div class="prayer-gap"></div>
+          <p class="prayer-line">오소서, 성령님. 저희 마음을 성령으로 가득 채우시어 저희 안에 사랑의 불이 타오르게 하소서.</p>
+          <div class="prayer-gap"></div>
+          <p class="prayer-line"><span class="sym sym-lead">○</span>주님의 성령을 보내소서. 저희가 새로워지리이다.</p>
+          <p class="prayer-line"><span class="sym sym-resp">●</span>또한 온 누리가 새롭게 되리이다.</p>
+          <div class="prayer-gap"></div>
+          <p class="prayer-line"><span class="sym sym-cross">╋</span>기도합시다.</p>
+          <p class="prayer-line">하느님, 성령의 빛으로 저희 마음을 이끄시어 바르게 생각하고, 언제나 성령의 위로를 받아 누리게 하소서. 우리 주 그리스도를 통하여 비나이다.</p>
+          <p class="prayer-line"><span class="sym sym-all">◎</span>아멘.</p>
+          <div class="prayer-gap"></div>
+          <p class="prayer-line"><span class="sym sym-lead">○</span>주님, 제 입술을 열어 주소서.</p>
+          <p class="prayer-line"><span class="sym sym-resp">●</span>제 입이 주님을 찬미할 것입니다.</p>
+          <p class="prayer-line"><span class="sym sym-lead">○</span>하느님, 저를 도와 주소서.</p>
+          <p class="prayer-line"><span class="sym sym-resp">●</span>주님, 어서 오시어 저를 도와 주소서.</p>
+          <p class="prayer-line"><span class="sym sym-lead">○</span>영광이 성부와 성자와 성령께,</p>
+          <p class="prayer-line"><span class="sym sym-resp">●</span>처음과 같이 이제와 항상 영원히. <span class="sym sym-all">◎</span>아멘.</p>
+
+          <div class="mystery-box">
+            <div class="mystery-title" id="mysteryTitle">〈묵주기도 5단을 바친다〉</div>
+            <div class="mystery-grid">
+              <div class="mystery-item" data-mystery="joy">월·토 · 환희의 신비</div>
+              <div class="mystery-item" data-mystery="sorrow">화·금 · 고통의 신비</div>
+              <div class="mystery-item" data-mystery="glory">수·일 · 영광의 신비</div>
+              <div class="mystery-item" data-mystery="light">목 · 빛의 신비</div>
+            </div>
+          </div>
+
+          <div class="prayer-subhead">묵주기도 마침</div>
+          <p class="prayer-line"><span class="sym sym-lead">○</span>모후이시며 사랑이 넘친 어머니, 우리의 생명, 기쁨, 희망이시여,</p>
+          <p class="prayer-line"><span class="sym sym-resp">●</span>당신 우러러 하와의 그 자손들이 눈물을 흘리며 부르짖나이다. 슬픔의 골짜기에서,</p>
+          <p class="prayer-line"><span class="sym sym-lead">○</span>우리들의 보호자 성모님, 불쌍한 저희를 인자로운 눈으로 굽어보소서.</p>
+          <p class="prayer-line"><span class="sym sym-resp">●</span>귀양살이 끝날 때에 당신의 아들 우리 주 예수님 뵙게 하소서. 너그러우시고, 자애로우시며, 오! 아름다우신 동정 마리아님.</p>
+          <div class="prayer-gap"></div>
+          <p class="prayer-line"><span class="sym sym-lead">○</span>천주의 성모님, 저희를 위하여 빌어 주시어</p>
+          <p class="prayer-line"><span class="sym sym-resp">●</span>그리스도께서 약속하신 영원한 생명을 얻게 하소서.</p>
+          <div class="prayer-gap"></div>
+          <p class="prayer-line"><span class="sym sym-cross">╋</span>기도합시다.</p>
+          <p class="prayer-line">하느님, 외아드님께서 삶과 죽음과 부활로 저희에게 영원한 구원을 마련해 주셨나이다. 복되신 동정 마리아와 함께 이 신비를 묵상하며 묵주기도를 바치오니, 저희가 그 가르침을 따라 영원한 생명을 얻게 하소서. 우리 주 그리스도를 통하여 비나이다.</p>
+          <p class="prayer-line"><span class="sym sym-all">◎</span>아멘.</p>
+          <div class="prayer-gap"></div>
+          <p class="prayer-line"><span class="sym sym-lead">○</span>지극히 거룩하신 예수 성심이여,</p>
+          <p class="prayer-line"><span class="sym sym-resp">●</span>저희에게 자비를 베푸소서.</p>
+          <p class="prayer-line"><span class="sym sym-lead">○</span>티 없이 깨끗하신 마리아 성심이여,</p>
+          <p class="prayer-line"><span class="sym sym-resp">●</span>저희를 위하여 빌어 주소서.</p>
+          <p class="prayer-line"><span class="sym sym-lead">○</span>성 요셉,</p>
+          <p class="prayer-line"><span class="sym sym-resp">●</span>저희를 위하여 빌어 주소서.</p>
+          <p class="prayer-line"><span class="sym sym-lead">○</span>사도 성 요한,</p>
+          <p class="prayer-line"><span class="sym sym-resp">●</span>저희를 위하여 빌어 주소서.</p>
+          <p class="prayer-line"><span class="sym sym-lead">○</span>몽포르의 성 루도비코 마리아,</p>
+          <p class="prayer-line"><span class="sym sym-resp">●</span>저희를 위하여 빌어 주소서.</p>
+          <div class="prayer-gap"></div>
+          <p class="prayer-line"><span class="sym sym-cross">╋</span>성부와 성자와 성령의 이름으로.</p>
+          <p class="prayer-line"><span class="sym sym-all">◎</span>아멘.</p>
+        </div>
+      </article>
+
+      <!-- 2. 까떼나 -->
+      <article class="prayer-card hidden" data-prayer-card="catena">
+        <div class="prayer-card-head">
+          <h2 class="prayer-card-title">2. 레지오의 까떼나</h2>
+          <span class="prayer-card-tag">Catena Legionis</span>
+        </div>
+        <div class="prayer-body">
+          <p class="prayer-line"><span class="sym sym-all">◎</span><strong>〈후렴〉</strong> 먼동이 트이듯 나타나고, 달과 같이 아름답고, 해와 같이 빛나며, 진을 친 군대처럼 두려운 저 여인은 누구실까?</p>
+          <div class="prayer-gap"></div>
+          <p class="prayer-line"><span class="sym sym-lead">○</span>내 영혼이 <span class="sym sym-cross">╋</span>주님을 찬양하고 내 구원자 하느님 안에서 내 마음 기뻐 뛰노네.</p>
+          <p class="prayer-line"><span class="sym sym-resp">●</span>그분은 비천한 당신 종을 굽어보셨네. 이제부터 과연 모든 세대가 나를 복되다 하리라.</p>
+          <p class="prayer-line"><span class="sym sym-lead">○</span>전능하신 분이 나에게 큰일을 하셨으니 그 이름은 거룩하신 분이시다.</p>
+          <p class="prayer-line"><span class="sym sym-resp">●</span>그분 자비는 세세 대대로 그분을 두려워하는 이들에게 미치리라.</p>
+          <p class="prayer-line"><span class="sym sym-lead">○</span>그분은 당신 팔로 권능을 떨치시어 마음이 교만한 자들을 흩으셨네.</p>
+          <p class="prayer-line"><span class="sym sym-resp">●</span>권세 있는 자를 자리에서 내치시고 비천한 이를 들어 올리셨네.</p>
+          <p class="prayer-line"><span class="sym sym-lead">○</span>굶주린 이를 좋은 것으로 채워 주시고 부유한 자를 빈손으로 돌려보내셨네.</p>
+          <p class="prayer-line"><span class="sym sym-resp">●</span>당신 자비를 기억하시어 당신 종 이스라엘을 돌보셨으니</p>
+          <p class="prayer-line"><span class="sym sym-lead">○</span>우리 조상들에게 말씀하신 대로 아브라함과 그 후손에게 그분의 자비 영원하리라.</p>
+          <p class="prayer-line"><span class="sym sym-resp">●</span>영광이 성부와 성자와 성령께</p>
+          <p class="prayer-line"><span class="sym sym-lead">○</span>처음과 같이 이제와 항상 영원히. <span class="sym sym-all">◎</span>아멘.</p>
+          <div class="prayer-gap"></div>
+          <p class="prayer-line"><span class="sym sym-all">◎</span><strong>〈후렴〉</strong> 먼동이 트이듯 나타나고, 달과 같이 아름답고, 해와 같이 빛나며, 진을 친 군대처럼 두려운 저 여인은 누구실까?</p>
+          <div class="prayer-gap"></div>
+          <p class="prayer-line"><span class="sym sym-lead">○</span>원죄 없이 잉태되신 마리아님,</p>
+          <p class="prayer-line"><span class="sym sym-resp">●</span>당신께 매달리는 저희를 위하여 빌어 주소서.</p>
+          <div class="prayer-gap"></div>
+          <p class="prayer-line"><span class="sym sym-cross">╋</span>기도합시다.</p>
+          <p class="prayer-line">저희를 하느님 아버지께 이끄시는 주 예수 그리스도님, 주님의 어머니 동정 마리아를 저희 어머니가 되게 하시고 저희의 전구자로 세우셨나이다. 비오니, 성모 마리아의 전구를 들으시어 저희가 주님께 간구하는 모든 은혜를 받아 누리게 하소서.</p>
+          <p class="prayer-line"><span class="sym sym-all">◎</span>아멘.</p>
+        </div>
+      </article>
+
+      <!-- 3. 마침 기도 -->
+      <article class="prayer-card hidden" data-prayer-card="end">
+        <div class="prayer-card-head">
+          <h2 class="prayer-card-title">3. 마침 기도</h2>
+          <span class="prayer-card-tag">믿음 기도 · 강복</span>
+        </div>
+        <div class="prayer-body">
+          <p class="prayer-line"><span class="sym sym-cross">╋</span>성부와 성자와 성령의 이름으로.</p>
+          <p class="prayer-line"><span class="sym sym-all">◎</span>아멘.</p>
+          <div class="prayer-gap"></div>
+          <p class="prayer-line">천주의 성모님, 당신의 보호에 저희를 맡기오니 어려울 때에 저희의 간절한 기도를 외면하지 마시고 항상 모든 위험에서 저희를 구하소서. 영화롭고 복되신 동정녀시여.</p>
+          <div class="prayer-gap"></div>
+          <p class="prayer-line"><span class="sym sym-lead">○</span>티 없이 깨끗하신 마리아, 모든 은총의 중재자시여,</p>
+          <p class="prayer-note">(다만 주회합 때에는 이를 쁘레시디움 이름으로 바꾼다.)</p>
+          <p class="prayer-line"><span class="sym sym-resp">●</span>저희를 위하여 빌어 주소서.</p>
+          <p class="prayer-line"><span class="sym sym-lead">○</span>성 미카엘, 성 가브리엘, 성 라파엘,</p>
+          <p class="prayer-line"><span class="sym sym-resp">●</span>저희를 위하여 빌어 주소서.</p>
+          <p class="prayer-line"><span class="sym sym-lead">○</span>성모님의 천상 군단, 모든 천사들이여,</p>
+          <p class="prayer-line"><span class="sym sym-resp">●</span>저희를 위하여 빌어 주소서.</p>
+          <p class="prayer-line"><span class="sym sym-lead">○</span>세례자 성 요한,</p>
+          <p class="prayer-line"><span class="sym sym-resp">●</span>저희를 위하여 빌어 주소서.</p>
+          <p class="prayer-line"><span class="sym sym-lead">○</span>성 베드로와 성 바오로,</p>
+          <p class="prayer-line"><span class="sym sym-resp">●</span>저희를 위하여 빌어 주소서.</p>
+          <div class="prayer-gap"></div>
+          <p class="prayer-line"><span class="sym sym-all">◎</span>주님, 마리아의 깃발 아래 모여 봉사하는 저희에게 주님께 대한 온전한 믿음과 마리아께 대한 굳은 신뢰심을 주소서. 이로써 저희는 세상을 정복하렵니다.</p>
+          <p class="prayer-line">사랑으로 불타는 힘찬 믿음을 저희에게 주소서. 이 믿음으로써 주님을 사랑하는 순수한 지향으로 저희의 모든 사명을 완수하고, 이웃 안에서 항상 주님을 뵙고 섬기렵니다.</p>
+          <p class="prayer-line">바위와 같이 튼튼하고 흔들리지 않는 믿음을 저희에게 주소서. 이 튼튼한 믿음을 통하여 삶의 십자가와 노고와 실패 속에서도 평온하고 꿋꿋하게 나아가렵니다.</p>
+          <p class="prayer-line">저희 힘을 북돋우는 용감한 믿음을 주소서. 이 용감한 믿음에 힘입어, 하느님의 영광과 영혼들의 구원을 위해 큰일을 서슴지 않고 떠맡아 완수하렵니다.</p>
+          <p class="prayer-line">저희 레지오의 불기둥이 될 믿음을 주소서. 이 믿음으로써 저희가 한데 뭉쳐 나아가며, 하느님의 무한한 사랑의 불을 온 누리에 밝히어, 어둠과 죽음의 그늘 밑에 있는 모든 이를 깨우치렵니다. 또한 미지근한 이들을 열정으로 불태우고, 죄로 죽은 영혼들을 다시 살아나게 하렵니다.</p>
+          <p class="prayer-line">그리하여 마침내 한평생 싸움이 끝난 다음, 저희 레지오가 한 사람도 빠짐없이, 주님의 사랑과 영광의 나라에서 다시 모일 수 있도록, 저희의 발걸음을 평화의 길로 인도하는 믿음을 주소서.</p>
+          <p class="prayer-line"><span class="sym sym-all">◎</span>아멘.</p>
+          <div class="prayer-gap"></div>
+          <p class="prayer-line"><span class="sym sym-lead">○</span>세상을 떠난 저희 레지오 단원들과 세상을 떠난 모든 신자들의 영혼이 하느님의 자비로 평화의 안식을 얻게 하소서.</p>
+          <p class="prayer-line"><span class="sym sym-all">◎</span>아멘.</p>
+          <p class="prayer-note">(곧이어 사제의 강복을 받는다. 사제가 불참한 때는 성호경만 바친다.)</p>
+          <p class="prayer-line"><span class="sym sym-cross">╋</span>성부와 성자와 성령의 이름으로.</p>
+          <p class="prayer-line"><span class="sym sym-all">◎</span>아멘.</p>
+        </div>
+      </article>
+
+      <div class="prayer-source">출처: 가톨릭 굿뉴스 · 한국 천주교 레지오 마리애 표준 기도문</div>
+    </section>
+
+    <!-- 프랭크 더프 시복시성 기도문 화면 (별도 탭) -->
+    <section class="view-panel" id="frankView" role="tabpanel" aria-labelledby="tabFrank">
+      <div class="prayer-toolbar">
+        <div class="prayer-pills">
+          <span class="prayer-pill active" style="cursor:default;">시복시성 청원 기도문</span>
+        </div>
+        <div class="font-controls" aria-label="글자 크기 조절">
+          <button type="button" class="font-btn" id="frankFontDown" aria-label="글자 작게">가-</button>
+          <button type="button" class="font-btn" id="frankFontUp" aria-label="글자 크게">가+</button>
+        </div>
+      </div>
+
+      <article class="prayer-card">
+        <div class="prayer-card-head">
+          <h2 class="prayer-card-title">하느님의 종 프랭크 더프 시복 청원 기도문</h2>
+          <span class="prayer-card-tag">별도 기도문</span>
+        </div>
+        <div class="prayer-body">
+          <p class="prayer-line">저희들의 아버지이신 하느님,</p>
+          <p class="prayer-line">하느님께서는 당신의 종 프랭크 더프에게 그리스도의 몸인 당신 교회의 신비와 이 신비 안에서 예수님의 어머니 마리아가 하는 일을 깊이 바라보는 힘을 불어넣어 주셨나이다.</p>
+          <div class="prayer-gap"></div>
+          <p class="prayer-line">더프 형제는 이 통찰력을 이웃과 더불어 나누려는 무한한 열망과, 성모님께 대한 극진한 신심을 바탕으로 레지오 마리애를 창설하여, 성모 마리아가 세상을 사랑하는 실제적인 표지가 되고, 모든 자녀들이 성교회의 복음화 사업에 참여하도록 길을 마련하였나이다.</p>
+          <div class="prayer-gap"></div>
+          <p class="prayer-line">하느님 아버지, 더프 형제에게 베푸신 은총과 그의 용감하고 빛나는 믿음으로 성교회가 받고 있는 무수한 은혜에 감사드리나이다.</p>
+          <div class="prayer-gap"></div>
+          <p class="prayer-line">굳센 믿음으로 간절히 바라오니, 더프 형제의 전구를 통하여 저희들이 드리는 청원 <strong>(……)</strong>을 허락하여 주시기 바라나이다.</p>
+          <div class="prayer-gap"></div>
+          <p class="prayer-line">아울러 당신의 뜻과 일치한다면, 더프 형제의 생애가 거룩하였음을 성교회가 인정하여 아버지 이름에 영광이 되게 하소서.</p>
+          <div class="prayer-gap"></div>
+          <p class="prayer-line">우리 주 그리스도를 통하여 비나이다. <span class="sym sym-all">◎</span>아멘.</p>
+        </div>
+      </article>
+
+      <div class="prayer-source">출처: 레지오 마리애 서울 무염시태 세나뚜스</div>
+    </section>
   </div>
 
+  <!-- 하단 바 -->
   <div class="bottom-bar">
-    <div class="bottom-inner">
+    <div class="bottom-inner" id="activityBar">
       <button type="button" class="bar-btn" id="toggleTabBtn">추가 항목 열기</button>
       <button type="button" class="bar-btn primary" id="copyReportBtn">요약 보기</button>
       <button type="button" class="bar-btn danger" id="resetBtn">초기화</button>
+    </div>
+    <div class="bottom-inner hidden" id="prayerBar">
+      <button type="button" class="bar-btn" id="prevPrayerBtn">이전 기도</button>
+      <button type="button" class="bar-btn primary" id="nextPrayerBtn">다음 기도 (까떼나)</button>
+    </div>
+    <div class="bottom-inner hidden" id="frankBar">
+      <button type="button" class="bar-btn" id="frankToTesseraBtn">뗏세라 보기</button>
+      <button type="button" class="bar-btn primary" id="frankToActivityBtn">활동 기록으로</button>
     </div>
   </div>
 
@@ -611,6 +1099,11 @@
 
     const CUSTOM_TITLE_KEY = 'prayer_custom_1_label';
     const CUSTOM_TITLE_PLACEHOLDER = '직접 입력';
+    const PRAYER_FONT_KEY = 'prayer_font_size';
+    const PRAYER_ORDER = ['start', 'catena', 'end'];
+    const PRAYER_LABELS = { start: '시작 기도', catena: '까떼나', end: '마침 기도', all: '전체 보기' };
+    let currentPrayerSection = 'start';
+    let prayerFontSize = 16;
 
     function loadCustomTitle() {
       try {
@@ -791,6 +1284,71 @@
       } catch (e) {}
     }
 
+    function setMainTab(tab) {
+      const isActivity = tab === 'activity';
+      const isPrayer = tab === 'prayer';
+      const isFrank = tab === 'frank';
+
+      document.getElementById('tabActivity').classList.toggle('active', isActivity);
+      document.getElementById('tabActivity').setAttribute('aria-selected', isActivity ? 'true' : 'false');
+      document.getElementById('tabPrayer').classList.toggle('active', isPrayer);
+      document.getElementById('tabPrayer').setAttribute('aria-selected', isPrayer ? 'true' : 'false');
+      document.getElementById('tabFrank').classList.toggle('active', isFrank);
+      document.getElementById('tabFrank').setAttribute('aria-selected', isFrank ? 'true' : 'false');
+
+      document.getElementById('activityView').classList.toggle('active', isActivity);
+      document.getElementById('prayerView').classList.toggle('active', isPrayer);
+      document.getElementById('frankView').classList.toggle('active', isFrank);
+
+      document.getElementById('activityBar').classList.toggle('hidden', !isActivity);
+      document.getElementById('prayerBar').classList.toggle('hidden', !isPrayer);
+      document.getElementById('frankBar').classList.toggle('hidden', !isFrank);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setPrayerSection(section) {
+      currentPrayerSection = section;
+      document.querySelectorAll('.prayer-pill').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.section === section);
+      });
+      document.querySelectorAll('[data-prayer-card]').forEach((card) => {
+        const show = section === 'all' || card.dataset.prayerCard === section;
+        card.classList.toggle('hidden', !show);
+      });
+
+      const prevBtn = document.getElementById('prevPrayerBtn');
+      const nextBtn = document.getElementById('nextPrayerBtn');
+      if (section === 'all') {
+        prevBtn.textContent = '맨 위로';
+        nextBtn.textContent = '활동 기록으로';
+      } else {
+        const idx = PRAYER_ORDER.indexOf(section);
+        prevBtn.textContent = idx > 0 ? `이전 (${PRAYER_LABELS[PRAYER_ORDER[idx - 1]]})` : '활동 기록으로';
+        nextBtn.textContent = idx < PRAYER_ORDER.length - 1 ? `다음 (${PRAYER_LABELS[PRAYER_ORDER[idx + 1]]})` : '전체 보기';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function applyPrayerFontSize(size) {
+      prayerFontSize = Math.max(14, Math.min(22, size));
+      document.documentElement.style.setProperty('--prayer-size', `${prayerFontSize}px`);
+      try {
+        localStorage.setItem(PRAYER_FONT_KEY, String(prayerFontSize));
+      } catch (e) {}
+    }
+
+    function highlightTodayMystery() {
+      const day = new Date().getDay(); // 0:일 1:월 2:화 3:수 4:목 5:금 6:토
+      const map = { 0: 'glory', 1: 'joy', 2: 'sorrow', 3: 'glory', 4: 'light', 5: 'sorrow', 6: 'joy' };
+      const labelMap = { joy: '환희의 신비', sorrow: '고통의 신비', glory: '영광의 신비', light: '빛의 신비' };
+      const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+      const key = map[day];
+      const el = document.querySelector(`.mystery-item[data-mystery="${key}"]`);
+      if (el) el.classList.add('today');
+      const title = document.getElementById('mysteryTitle');
+      if (title) title.textContent = `〈묵주기도 5단〉 오늘(${dayNames[day]}): ${labelMap[key]}`;
+    }
+
     function buildSummaryText() {
       const lines = ALL_ITEMS
         .filter((item) => counts[item.key] > 0)
@@ -816,6 +1374,12 @@
       });
 
       updateUI();
+      highlightTodayMystery();
+
+      try {
+        const savedSize = parseInt(localStorage.getItem(PRAYER_FONT_KEY), 10);
+        if (!Number.isNaN(savedSize)) applyPrayerFontSize(savedSize);
+      } catch (e) {}
 
       try {
         const wasOpen = sessionStorage.getItem('prayer_extra_open') === '1';
@@ -823,6 +1387,57 @@
       } catch (e) {
         setExtraOpen(false);
       }
+
+      document.getElementById('tabActivity').addEventListener('click', () => setMainTab('activity'));
+      document.getElementById('tabPrayer').addEventListener('click', () => setMainTab('prayer'));
+      document.getElementById('tabFrank').addEventListener('click', () => setMainTab('frank'));
+
+      document.getElementById('frankFontDown').addEventListener('click', () => {
+        applyPrayerFontSize(prayerFontSize - 1);
+        showToast(`글자 크기 ${prayerFontSize}px`);
+      });
+
+      document.getElementById('frankFontUp').addEventListener('click', () => {
+        applyPrayerFontSize(prayerFontSize + 1);
+        showToast(`글자 크기 ${prayerFontSize}px`);
+      });
+
+      document.getElementById('frankToTesseraBtn').addEventListener('click', () => setMainTab('prayer'));
+      document.getElementById('frankToActivityBtn').addEventListener('click', () => setMainTab('activity'));
+
+      document.querySelectorAll('.prayer-pill').forEach((btn) => {
+        btn.addEventListener('click', () => setPrayerSection(btn.dataset.section));
+      });
+
+      document.getElementById('fontDown').addEventListener('click', () => {
+        applyPrayerFontSize(prayerFontSize - 1);
+        showToast(`글자 크기 ${prayerFontSize}px`);
+      });
+
+      document.getElementById('fontUp').addEventListener('click', () => {
+        applyPrayerFontSize(prayerFontSize + 1);
+        showToast(`글자 크기 ${prayerFontSize}px`);
+      });
+
+      document.getElementById('prevPrayerBtn').addEventListener('click', () => {
+        if (currentPrayerSection === 'all') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        const idx = PRAYER_ORDER.indexOf(currentPrayerSection);
+        if (idx > 0) setPrayerSection(PRAYER_ORDER[idx - 1]);
+        else setMainTab('activity');
+      });
+
+      document.getElementById('nextPrayerBtn').addEventListener('click', () => {
+        if (currentPrayerSection === 'all') {
+          setMainTab('activity');
+          return;
+        }
+        const idx = PRAYER_ORDER.indexOf(currentPrayerSection);
+        if (idx < PRAYER_ORDER.length - 1) setPrayerSection(PRAYER_ORDER[idx + 1]);
+        else setPrayerSection('all');
+      });
 
       document.getElementById('moreToggle').addEventListener('click', () => {
         const isOpen = document.getElementById('extraPanel').classList.contains('open');
@@ -886,6 +1501,8 @@
         ta.focus();
         ta.select();
       });
+
+      setPrayerSection('start');
     }
 
     init();
