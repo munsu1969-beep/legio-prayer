@@ -127,7 +127,7 @@
     /* 상단 메인 탭 */
     .main-tabs {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 4px;
       background: var(--surface-muted);
       padding: 4px;
@@ -141,16 +141,16 @@
       background: transparent;
       color: var(--text-sub);
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       height: 40px;
-      padding: 0 4px;
+      padding: 0 3px;
       border-radius: 10px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       white-space: nowrap;
       transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     }
@@ -774,6 +774,234 @@
         padding: 15px 14px;
       }
     }
+
+    /* 총무 합산 화면 */
+    .sum-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .sum-card-title {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sum-card-sub {
+      margin: 0 0 10px;
+      font-size: 12.5px;
+      color: var(--text-sub);
+    }
+
+    .sum-textarea {
+      width: 100%;
+      min-height: 112px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.45;
+      background: var(--bg);
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .sum-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .sum-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .sum-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sum-stat-box {
+      background: var(--accent-soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .sum-stat-box.gold {
+      background: var(--gold-soft);
+    }
+
+    .sum-stat-label {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .sum-stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sum-stat-box.gold .sum-stat-value {
+      color: var(--gold);
+    }
+
+    .member-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .member-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .member-chip button {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 14px;
+      line-height: 1;
+      padding: 0 2px;
+      cursor: pointer;
+    }
+
+    .member-chip button:hover {
+      color: var(--danger);
+    }
+
+    .sum-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .sum-table th,
+    .sum-table td {
+      padding: 9px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sum-table th {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+      text-align: left;
+    }
+
+    .sum-table th:last-child,
+    .sum-table td:last-child {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+
+    .sum-table tr.total-row td {
+      border-bottom: none;
+      color: var(--accent);
+      font-weight: 700;
+      padding-top: 11px;
+    }
+
+    .member-detail-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .member-detail-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: var(--bg);
+    }
+
+    .member-detail-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .member-detail-meta {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      font-weight: 500;
+    }
+
+    .member-detail-body {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    .empty-hint {
+      font-size: 13px;
+      color: var(--text-sub);
+      text-align: center;
+      padding: 16px 8px;
+    }
+
+    .modal-input-text {
+      width: 100%;
+      height: 42px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0 12px;
+      font-family: inherit;
+      font-size: 15px;
+      background: var(--bg);
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .modal-input-text:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .modal-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 5px;
+    }
+
+    .modal-actions.stack {
+      flex-wrap: wrap;
+    }
+
   </style>
 </head>
 <body>
@@ -790,13 +1018,16 @@
 
     <nav class="main-tabs" role="tablist" aria-label="화면 전환">
       <button type="button" class="main-tab active" id="tabActivity" role="tab" aria-selected="true" aria-controls="activityView">
-        📝 활동 기록
+        📝 활동
       </button>
       <button type="button" class="main-tab" id="tabPrayer" role="tab" aria-selected="false" aria-controls="prayerView">
         📿 뗏세라
       </button>
       <button type="button" class="main-tab" id="tabFrank" role="tab" aria-selected="false" aria-controls="frankView">
-        ✝️ 프랭크 더프
+        ✝️ 더프
+      </button>
+      <button type="button" class="main-tab" id="tabSum" role="tab" aria-selected="false" aria-controls="sumView">
+        📊 합산
       </button>
     </nav>
 
@@ -1012,13 +1243,61 @@
 
       <div class="prayer-source">출처: 레지오 마리애 서울 무염시태 세나뚜스</div>
     </section>
+
+    <!-- 총무 합산 화면 -->
+    <section class="view-panel" id="sumView" role="tabpanel" aria-labelledby="tabSum">
+      <div class="sum-card">
+        <div class="sum-card-title">
+          <span>① 단원 메시지 붙여넣기</span>
+        </div>
+        <p class="sum-card-sub">카톡으로 받은 단원 메시지를 붙여넣고 ‘합산에 추가’를 누르세요. 여러 명을 한꺼번에 붙여넣어도 되고, 같은 이름이 다시 들어오면 최신 기록으로 자동 교체돼요.</p>
+        <textarea class="sum-textarea" id="sumPasteInput" placeholder="여기에 카톡으로 받은 [레지오활동] 메시지를 붙여넣으세요."></textarea>
+        <div class="sum-actions">
+          <button type="button" class="bar-btn" id="sumPasteClearBtn">입력 지우기</button>
+          <button type="button" class="bar-btn primary" id="sumImportBtn">합산에 추가</button>
+        </div>
+      </div>
+
+      <div class="sum-card">
+        <div class="sum-card-title">
+          <span>② 집계 현황</span>
+          <span class="member-detail-meta" id="sumMemberGoal">단원 11명 기준</span>
+        </div>
+        <div class="sum-stats">
+          <div class="sum-stat-box">
+            <div class="sum-stat-label">제출 단원</div>
+            <div class="sum-stat-value" id="sumMemberCount">0명</div>
+          </div>
+          <div class="sum-stat-box gold">
+            <div class="sum-stat-label">전체 합계</div>
+            <div class="sum-stat-value" id="sumGrandTotal">0회</div>
+          </div>
+        </div>
+        <div class="member-chips" id="sumMemberChips"></div>
+        <div class="empty-hint" id="sumMembersEmpty">아직 추가된 단원 기록이 없어요.</div>
+      </div>
+
+      <div class="sum-card">
+        <div class="sum-card-title">
+          <span>③ 항목별 합계표</span>
+        </div>
+        <div id="sumTableWrap"></div>
+      </div>
+
+      <div class="sum-card">
+        <div class="sum-card-title">
+          <span>④ 단원별 제출 내역</span>
+        </div>
+        <div class="member-detail-list" id="sumMemberDetails"></div>
+      </div>
+    </section>
   </div>
 
   <!-- 하단 바 -->
   <div class="bottom-bar">
     <div class="bottom-inner" id="activityBar">
-      <button type="button" class="bar-btn" id="toggleTabBtn">추가 항목 열기</button>
-      <button type="button" class="bar-btn primary" id="copyReportBtn">요약 보기</button>
+      <button type="button" class="bar-btn" id="toggleTabBtn">추가 항목</button>
+      <button type="button" class="bar-btn primary" id="copyReportBtn">총무에게 보내기</button>
       <button type="button" class="bar-btn danger" id="resetBtn">초기화</button>
     </div>
     <div class="bottom-inner hidden" id="prayerBar">
@@ -1028,6 +1307,11 @@
     <div class="bottom-inner hidden" id="frankBar">
       <button type="button" class="bar-btn" id="frankToTesseraBtn">뗏세라 보기</button>
       <button type="button" class="bar-btn primary" id="frankToActivityBtn">활동 기록으로</button>
+    </div>
+    <div class="bottom-inner hidden" id="sumBar">
+      <button type="button" class="bar-btn danger" id="sumResetBtn">초기화</button>
+      <button type="button" class="bar-btn" id="sumCsvBtn">엑셀 저장</button>
+      <button type="button" class="bar-btn primary" id="sumCopyBtn">합계 복사</button>
     </div>
   </div>
 
@@ -1056,15 +1340,43 @@
     </div>
   </div>
 
-  <!-- 요약 보기 모달 -->
+  <!-- 총무에게 보내기 모달 -->
   <div class="modal-backdrop" id="copyModal">
     <div class="modal" role="dialog" aria-modal="true">
-      <h2>레지오활동 요약</h2>
-      <p>아래 글자를 길게 눌러 복사하세요.</p>
+      <h2>총무에게 보내기</h2>
+      <p>이름을 한 번만 적어 두면 다음부터 자동 입력돼요. 맨 아래 코드는 총무님 앱에서 자동 합산할 때 쓰여요.</p>
+      <label class="modal-label" for="memberNameInput">내 이름 (세례명)</label>
+      <input type="text" class="modal-input-text" id="memberNameInput" maxlength="20" placeholder="예: 이문수(베드로)" />
       <textarea id="copyText" readonly></textarea>
+      <div class="modal-actions stack">
+        <button type="button" class="bar-btn" id="copyShareBtn">카톡 공유</button>
+        <button type="button" class="bar-btn primary" id="copyDoBtn">복사하기</button>
+        <button type="button" class="bar-btn" id="copyClose">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 합산 초기화 확인 모달 -->
+  <div class="modal-backdrop" id="sumResetModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h2>합산 내역 초기화</h2>
+      <p>저장된 단원 제출 내역과 합계를 모두 지울까요? 내 개인 활동 기록은 그대로 남아요.</p>
       <div class="modal-actions">
-        <button type="button" class="bar-btn" id="copySelect">전체 선택</button>
-        <button type="button" class="bar-btn primary" id="copyClose">닫기</button>
+        <button type="button" class="bar-btn" id="sumResetCancel">취소</button>
+        <button type="button" class="bar-btn danger" style="flex:1;" id="sumResetConfirm">모두 지우기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 합계 복사 모달 -->
+  <div class="modal-backdrop" id="sumCopyModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h2>전체 합계 복사</h2>
+      <p>아래 결과를 복사해 단톡방이나 보고서에 붙여넣으세요.</p>
+      <textarea id="sumCopyText" readonly></textarea>
+      <div class="modal-actions">
+        <button type="button" class="bar-btn" id="sumCopySelect">전체 선택</button>
+        <button type="button" class="bar-btn primary" id="sumCopyClose">닫기</button>
       </div>
     </div>
   </div>
@@ -1099,11 +1411,81 @@
 
     const CUSTOM_TITLE_KEY = 'prayer_custom_1_label';
     const CUSTOM_TITLE_PLACEHOLDER = '직접 입력';
+    const MEMBER_NAME_KEY = 'legio_member_name';
+    const TREASURER_RECORDS_KEY = 'legio_treasurer_records';
     const PRAYER_FONT_KEY = 'prayer_font_size';
     const PRAYER_ORDER = ['start', 'catena', 'end'];
     const PRAYER_LABELS = { start: '시작 기도', catena: '까떼나', end: '마침 기도', all: '전체 보기' };
     let currentPrayerSection = 'start';
     let prayerFontSize = 16;
+    let treasurerRecords = {};
+
+    function todayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function loadMemberName() {
+      try {
+        return localStorage.getItem(MEMBER_NAME_KEY) || '';
+      } catch (e) {}
+      return '';
+    }
+
+    function saveMemberName(name) {
+      try {
+        localStorage.setItem(MEMBER_NAME_KEY, name);
+      } catch (e) {}
+    }
+
+    function loadTreasurerRecords() {
+      try {
+        const raw = localStorage.getItem(TREASURER_RECORDS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') return parsed;
+        }
+      } catch (e) {}
+      return {};
+    }
+
+    function saveTreasurerRecords() {
+      try {
+        localStorage.setItem(TREASURER_RECORDS_KEY, JSON.stringify(treasurerRecords));
+      } catch (e) {}
+    }
+
+    function copyTextToClipboard(text, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(okMsg || '복사했어요!');
+        }).catch(() => {
+          fallbackCopy(text, okMsg);
+        });
+      } else {
+        fallbackCopy(text, okMsg);
+      }
+    }
+
+    function fallbackCopy(text, okMsg) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.focus();
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(okMsg || '복사했어요!');
+      } catch (e) {
+        showToast('길게 눌러 직접 복사해 주세요');
+      }
+      document.body.removeChild(temp);
+    }
 
     function loadCustomTitle() {
       try {
@@ -1288,6 +1670,7 @@
       const isActivity = tab === 'activity';
       const isPrayer = tab === 'prayer';
       const isFrank = tab === 'frank';
+      const isSum = tab === 'sum';
 
       document.getElementById('tabActivity').classList.toggle('active', isActivity);
       document.getElementById('tabActivity').setAttribute('aria-selected', isActivity ? 'true' : 'false');
@@ -1295,14 +1678,20 @@
       document.getElementById('tabPrayer').setAttribute('aria-selected', isPrayer ? 'true' : 'false');
       document.getElementById('tabFrank').classList.toggle('active', isFrank);
       document.getElementById('tabFrank').setAttribute('aria-selected', isFrank ? 'true' : 'false');
+      document.getElementById('tabSum').classList.toggle('active', isSum);
+      document.getElementById('tabSum').setAttribute('aria-selected', isSum ? 'true' : 'false');
 
       document.getElementById('activityView').classList.toggle('active', isActivity);
       document.getElementById('prayerView').classList.toggle('active', isPrayer);
       document.getElementById('frankView').classList.toggle('active', isFrank);
+      document.getElementById('sumView').classList.toggle('active', isSum);
 
       document.getElementById('activityBar').classList.toggle('hidden', !isActivity);
       document.getElementById('prayerBar').classList.toggle('hidden', !isPrayer);
       document.getElementById('frankBar').classList.toggle('hidden', !isFrank);
+      document.getElementById('sumBar').classList.toggle('hidden', !isSum);
+
+      if (isSum) renderTreasurerView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1350,13 +1739,235 @@
     }
 
     function buildSummaryText() {
-      const lines = ALL_ITEMS
-        .filter((item) => counts[item.key] > 0)
-        .map((item) => `${itemTitle(item)} ${counts[item.key]}`);
-      if (lines.length === 0) {
-        return '기록된 기도 항목이 없습니다.';
+      const rawName = (document.getElementById('memberNameInput') ? document.getElementById('memberNameInput').value : loadMemberName()).trim();
+      const memberName = rawName || '이름미입력';
+      const dateStr = todayISO();
+      const activeItems = ALL_ITEMS.filter((item) => counts[item.key] > 0);
+      const total = activeItems.reduce((sum, item) => sum + counts[item.key], 0);
+      const lines = activeItems.map((item) => `${itemTitle(item)} ${counts[item.key]}`);
+
+      const payloadItems = {};
+      activeItems.forEach((item) => {
+        if (item.editableTitle) {
+          payloadItems[`custom:${itemTitle(item)}`] = counts[item.key];
+        } else {
+          payloadItems[item.key] = counts[item.key];
+        }
+      });
+
+      const payload = {
+        n: memberName,
+        d: dateStr,
+        i: payloadItems
+      };
+
+      const header = `[레지오활동] ${memberName} · ${dateStr}`;
+      const body = lines.length > 0 ? lines.join('\n') : '기록된 기도 항목이 없습니다.';
+      return `${header}\n${body}\n총합 ${total}회\n#LEGIO1:${JSON.stringify(payload)}`;
+    }
+
+    function keyToLabel(k) {
+      if (k.startsWith('custom:')) return k.slice(7) || CUSTOM_TITLE_PLACEHOLDER;
+      const found = ALL_ITEMS.find((it) => it.key === k);
+      return found ? found.label : k;
+    }
+
+    function parseLegioMessages(text) {
+      const found = [];
+      const regex = /#LEGIO1:(\{[^\n\r]*\})/g;
+      let match;
+      while ((match = regex.exec(text)) !== null) {
+        try {
+          const obj = JSON.parse(match[1]);
+          if (obj && typeof obj === 'object' && obj.i && typeof obj.i === 'object') {
+            const name = String(obj.n || '').trim() || '이름미입력';
+            const date = String(obj.d || todayISO()).trim();
+            const cleanItems = {};
+            Object.entries(obj.i).forEach(([k, v]) => {
+              const num = parseInt(v, 10);
+              if (!Number.isNaN(num) && num > 0) cleanItems[k] = num;
+            });
+            found.push({ name, date, items: cleanItems });
+          }
+        } catch (e) {}
       }
-      return lines.join('\n');
+      return found;
+    }
+
+    function computeTreasurerTotals() {
+      const memberList = Object.values(treasurerRecords);
+      const totals = {};
+      const customKeys = new Set();
+
+      ALL_ITEMS.forEach((it) => {
+        if (!it.editableTitle) totals[it.key] = 0;
+      });
+
+      let grandTotal = 0;
+      memberList.forEach((rec) => {
+        Object.entries(rec.items || {}).forEach(([k, v]) => {
+          const num = parseInt(v, 10) || 0;
+          if (num <= 0) return;
+          totals[k] = (totals[k] || 0) + num;
+          grandTotal += num;
+          if (k.startsWith('custom:') || !ALL_ITEMS.some((it) => !it.editableTitle && it.key === k)) {
+            customKeys.add(k);
+          }
+        });
+      });
+
+      const orderedKeys = [
+        ...ALL_ITEMS.filter((it) => !it.editableTitle).map((it) => it.key),
+        ...Array.from(customKeys)
+      ];
+
+      return { memberList, totals, orderedKeys, grandTotal };
+    }
+
+    function renderTreasurerView() {
+      const { memberList, totals, orderedKeys, grandTotal } = computeTreasurerTotals();
+      document.getElementById('sumMemberCount').textContent = `${memberList.length}명`;
+      document.getElementById('sumGrandTotal').textContent = `${grandTotal}회`;
+
+      const chipsEl = document.getElementById('sumMemberChips');
+      const emptyEl = document.getElementById('sumMembersEmpty');
+      chipsEl.innerHTML = '';
+      if (memberList.length === 0) {
+        emptyEl.style.display = 'block';
+      } else {
+        emptyEl.style.display = 'none';
+        memberList
+          .slice()
+          .sort((a, b) => a.name.localeCompare(b.name, 'ko'))
+          .forEach((rec) => {
+            const chip = document.createElement('span');
+            chip.className = 'member-chip';
+            const label = document.createElement('span');
+            label.textContent = rec.name;
+            const rm = document.createElement('button');
+            rm.type = 'button';
+            rm.textContent = '×';
+            rm.setAttribute('aria-label', `${rec.name} 삭제`);
+            rm.addEventListener('click', () => {
+              delete treasurerRecords[rec.name];
+              saveTreasurerRecords();
+              renderTreasurerView();
+              showToast(`${rec.name}님 기록을 뺐어요`);
+            });
+            chip.append(label, rm);
+            chipsEl.appendChild(chip);
+          });
+      }
+
+      const tableWrap = document.getElementById('sumTableWrap');
+      if (memberList.length === 0) {
+        tableWrap.innerHTML = '<div class="empty-hint">단원 메시지를 추가하면 항목별 합계가 자동으로 계산돼요.</div>';
+      } else {
+        const table = document.createElement('table');
+        table.className = 'sum-table';
+        const thead = document.createElement('thead');
+        thead.innerHTML = '<tr><th>항목</th><th>합계</th></tr>';
+        table.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        orderedKeys.forEach((k) => {
+          const val = totals[k] || 0;
+          const tr = document.createElement('tr');
+          const tdName = document.createElement('td');
+          tdName.textContent = keyToLabel(k);
+          const tdVal = document.createElement('td');
+          tdVal.textContent = `${val}`;
+          tr.append(tdName, tdVal);
+          tbody.appendChild(tr);
+        });
+
+        const totalTr = document.createElement('tr');
+        totalTr.className = 'total-row';
+        totalTr.innerHTML = `<td>총합 (${memberList.length}명)</td><td>${grandTotal}회</td>`;
+        tbody.appendChild(totalTr);
+        table.appendChild(tbody);
+
+        tableWrap.innerHTML = '';
+        tableWrap.appendChild(table);
+      }
+
+      const detailsEl = document.getElementById('sumMemberDetails');
+      detailsEl.innerHTML = '';
+      if (memberList.length === 0) {
+        detailsEl.innerHTML = '<div class="empty-hint">제출된 단원 내역이 아직 없어요.</div>';
+      } else {
+        memberList
+          .slice()
+          .sort((a, b) => a.name.localeCompare(b.name, 'ko'))
+          .forEach((rec) => {
+            const entries = Object.entries(rec.items || {}).filter(([, v]) => (parseInt(v, 10) || 0) > 0);
+            const recTotal = entries.reduce((s, [, v]) => s + (parseInt(v, 10) || 0), 0);
+            const card = document.createElement('div');
+            card.className = 'member-detail-item';
+            const head = document.createElement('div');
+            head.className = 'member-detail-head';
+            head.innerHTML = `<span>${rec.name}</span><span class="member-detail-meta">${rec.date || ''} · ${recTotal}회</span>`;
+            const body = document.createElement('div');
+            body.className = 'member-detail-body';
+            body.textContent = entries.length > 0
+              ? entries.map(([k, v]) => `${keyToLabel(k)} ${v}`).join(', ')
+              : '기록 없음 (0회)';
+            card.append(head, body);
+            detailsEl.appendChild(card);
+          });
+      }
+    }
+
+    function buildTreasurerCopyText() {
+      const { memberList, totals, orderedKeys, grandTotal } = computeTreasurerTotals();
+      if (memberList.length === 0) {
+        return '집계된 단원 기록이 없습니다.';
+      }
+      const names = memberList.map((r) => r.name).sort((a, b) => a.localeCompare(b, 'ko')).join(', ');
+      const lines = orderedKeys
+        .filter((k) => (totals[k] || 0) > 0)
+        .map((k) => `${keyToLabel(k)} ${totals[k]}`);
+      return `[레지오활동 전체 합계 · ${todayISO()}]\n제출 단원 (${memberList.length}명): ${names}\n\n${lines.join('\n')}\n\n총합 ${grandTotal}회`;
+    }
+
+    function downloadTreasurerCsv() {
+      const { memberList, totals, orderedKeys, grandTotal } = computeTreasurerTotals();
+      if (memberList.length === 0) {
+        showToast('저장할 집계 내역이 없어요');
+        return;
+      }
+      const sorted = memberList.slice().sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+      const header = ['항목', '합계', ...sorted.map((r) => r.name)];
+      const escapeCsv = (val) => `"${String(val).replace(/"/g, '""')}"`;
+      const rows = [header.map(escapeCsv).join(',')];
+
+      orderedKeys.forEach((k) => {
+        const row = [
+          keyToLabel(k),
+          totals[k] || 0,
+          ...sorted.map((r) => (r.items && r.items[k]) || 0)
+        ];
+        rows.push(row.map(escapeCsv).join(','));
+      });
+
+      const totalRow = [
+        '총합',
+        grandTotal,
+        ...sorted.map((r) => Object.values(r.items || {}).reduce((s, v) => s + (parseInt(v, 10) || 0), 0))
+      ];
+      rows.push(totalRow.map(escapeCsv).join(','));
+
+      const csv = '\uFEFF' + rows.join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `레지오활동_합산_${todayISO()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('엑셀(CSV) 파일을 저장했어요');
     }
 
     function init() {
@@ -1373,8 +1984,10 @@
         extraGrid.appendChild(createCard(item));
       });
 
+      treasurerRecords = loadTreasurerRecords();
       updateUI();
       highlightTodayMystery();
+      renderTreasurerView();
 
       try {
         const savedSize = parseInt(localStorage.getItem(PRAYER_FONT_KEY), 10);
@@ -1391,6 +2004,68 @@
       document.getElementById('tabActivity').addEventListener('click', () => setMainTab('activity'));
       document.getElementById('tabPrayer').addEventListener('click', () => setMainTab('prayer'));
       document.getElementById('tabFrank').addEventListener('click', () => setMainTab('frank'));
+      document.getElementById('tabSum').addEventListener('click', () => setMainTab('sum'));
+
+      // 총무 합산 이벤트
+      document.getElementById('sumPasteClearBtn').addEventListener('click', () => {
+        document.getElementById('sumPasteInput').value = '';
+      });
+
+      document.getElementById('sumImportBtn').addEventListener('click', () => {
+        const raw = document.getElementById('sumPasteInput').value;
+        const parsed = parseLegioMessages(raw);
+        if (parsed.length === 0) {
+          showToast('인식할 수 있는 #LEGIO1 코드가 없어요');
+          return;
+        }
+        let added = 0;
+        let updated = 0;
+        parsed.forEach((rec) => {
+          if (treasurerRecords[rec.name]) updated += 1;
+          else added += 1;
+          treasurerRecords[rec.name] = rec;
+        });
+        saveTreasurerRecords();
+        renderTreasurerView();
+        document.getElementById('sumPasteInput').value = '';
+        showToast(`새로 추가 ${added}명 · 업데이트 ${updated}명`);
+      });
+
+      document.getElementById('sumResetBtn').addEventListener('click', () => {
+        document.getElementById('sumResetModal').classList.add('open');
+      });
+
+      document.getElementById('sumResetCancel').addEventListener('click', () => {
+        document.getElementById('sumResetModal').classList.remove('open');
+      });
+
+      document.getElementById('sumResetConfirm').addEventListener('click', () => {
+        treasurerRecords = {};
+        saveTreasurerRecords();
+        renderTreasurerView();
+        document.getElementById('sumResetModal').classList.remove('open');
+        showToast('합산 내역을 모두 지웠어요');
+      });
+
+      document.getElementById('sumCsvBtn').addEventListener('click', downloadTreasurerCsv);
+
+      document.getElementById('sumCopyBtn').addEventListener('click', () => {
+        const text = buildTreasurerCopyText();
+        const ta = document.getElementById('sumCopyText');
+        ta.value = text;
+        copyTextToClipboard(text, '전체 합계를 복사했어요!');
+        document.getElementById('sumCopyModal').classList.add('open');
+      });
+
+      document.getElementById('sumCopySelect').addEventListener('click', () => {
+        const ta = document.getElementById('sumCopyText');
+        ta.focus();
+        ta.select();
+      });
+
+      document.getElementById('sumCopyClose').addEventListener('click', () => {
+        document.getElementById('sumCopyModal').classList.remove('open');
+      });
 
       document.getElementById('frankFontDown').addEventListener('click', () => {
         applyPrayerFontSize(prayerFontSize - 1);
@@ -1486,20 +2161,37 @@
         showToast('모든 횟수를 0으로 초기화했어요');
       });
 
+      const memberNameInput = document.getElementById('memberNameInput');
+      memberNameInput.value = loadMemberName();
+      memberNameInput.addEventListener('input', () => {
+        saveMemberName(memberNameInput.value);
+        document.getElementById('copyText').value = buildSummaryText();
+      });
+
       document.getElementById('copyReportBtn').addEventListener('click', () => {
-        const ta = document.getElementById('copyText');
-        ta.value = buildSummaryText();
+        memberNameInput.value = loadMemberName();
+        document.getElementById('copyText').value = buildSummaryText();
         document.getElementById('copyModal').classList.add('open');
+      });
+
+      document.getElementById('copyDoBtn').addEventListener('click', () => {
+        const text = buildSummaryText();
+        document.getElementById('copyText').value = text;
+        copyTextToClipboard(text, '복사했어요! 카톡에 붙여넣어 보내세요');
+      });
+
+      document.getElementById('copyShareBtn').addEventListener('click', () => {
+        const text = buildSummaryText();
+        document.getElementById('copyText').value = text;
+        if (navigator.share) {
+          navigator.share({ title: '레지오활동 기록', text }).catch(() => {});
+        } else {
+          copyTextToClipboard(text, '복사했어요! 카톡에 붙여넣어 보내세요');
+        }
       });
 
       document.getElementById('copyClose').addEventListener('click', () => {
         document.getElementById('copyModal').classList.remove('open');
-      });
-
-      document.getElementById('copySelect').addEventListener('click', () => {
-        const ta = document.getElementById('copyText');
-        ta.focus();
-        ta.select();
       });
 
       setPrayerSection('start');
