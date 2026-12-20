@@ -1030,20 +1030,10 @@
     <!-- 활동 기록 화면 -->
     <section class="view-panel active" id="activityView" role="tabpanel" aria-labelledby="tabActivity">
       <div class="section-label">
-        <span>기본 기도 (9)</span>
+        <span>활동 항목 (17)</span>
         <span>숫자를 누르면 직접 입력</span>
       </div>
       <div class="grid" id="primaryGrid"></div>
-
-      <div class="more-wrap">
-        <div class="section-label">
-          <span>추가 항목 (8)</span>
-          <span class="more-badge" id="extraSummary" style="display:none;"></span>
-        </div>
-        <div class="extra-panel" id="extraPanel">
-          <div class="grid" id="extraGrid"></div>
-        </div>
-      </div>
     </section>
 
     <!-- 뗏세라 기도문 화면 -->
@@ -1613,14 +1603,10 @@
 
     function updateUI(animateKey = null, animate = false) {
       let total = 0;
-      let extraTotal = 0;
 
       ALL_ITEMS.forEach((item) => {
         const val = counts[item.key];
         total += val;
-        if (EXTRA_ITEMS.some((e) => e.key === item.key)) {
-          extraTotal += val;
-        }
 
         const card = document.querySelector(`.item-card[data-key="${item.key}"]`);
         if (!card) return;
@@ -1640,16 +1626,6 @@
       });
 
       document.getElementById('totalCount').textContent = String(total);
-
-      const extraSummary = document.getElementById('extraSummary');
-      if (extraSummary) {
-        if (extraTotal > 0) {
-          extraSummary.textContent = `기록 ${extraTotal}회`;
-          extraSummary.style.display = 'inline-block';
-        } else {
-          extraSummary.style.display = 'none';
-        }
-      }
     }
 
     function setMainTab(tab) {
@@ -1958,16 +1934,10 @@
 
     function init() {
       const primaryGrid = document.getElementById('primaryGrid');
-      const extraGrid = document.getElementById('extraGrid');
 
-      PRIMARY_ITEMS.forEach((item) => {
+      ALL_ITEMS.forEach((item) => {
         counts[item.key] = loadCount(item);
         primaryGrid.appendChild(createCard(item));
-      });
-
-      EXTRA_ITEMS.forEach((item) => {
-        counts[item.key] = loadCount(item);
-        extraGrid.appendChild(createCard(item));
       });
 
       treasurerRecords = loadTreasurerRecords();
