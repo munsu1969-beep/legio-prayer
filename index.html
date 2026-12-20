@@ -374,10 +374,6 @@
 
     .extra-panel {
       margin-top: 10px;
-      display: none;
-    }
-
-    .extra-panel.open {
       display: block;
     }
 
@@ -1040,13 +1036,10 @@
       <div class="grid" id="primaryGrid"></div>
 
       <div class="more-wrap">
-        <button type="button" class="more-toggle" id="moreToggle" aria-expanded="false" aria-controls="extraPanel">
-          <span class="left">
-            <span>추가 항목 더보기 (8)</span>
-            <span class="more-badge" id="extraSummary" style="display:none;"></span>
-          </span>
-          <span class="chevron">▼</span>
-        </button>
+        <div class="section-label">
+          <span>추가 항목 (8)</span>
+          <span class="more-badge" id="extraSummary" style="display:none;"></span>
+        </div>
         <div class="extra-panel" id="extraPanel">
           <div class="grid" id="extraGrid"></div>
         </div>
@@ -1296,7 +1289,6 @@
   <!-- 하단 바 -->
   <div class="bottom-bar">
     <div class="bottom-inner" id="activityBar">
-      <button type="button" class="bar-btn" id="toggleTabBtn">추가 항목</button>
       <button type="button" class="bar-btn primary" id="copyReportBtn">총무에게 보내기</button>
       <button type="button" class="bar-btn danger" id="resetBtn">초기화</button>
     </div>
@@ -1650,24 +1642,14 @@
       document.getElementById('totalCount').textContent = String(total);
 
       const extraSummary = document.getElementById('extraSummary');
-      if (extraTotal > 0) {
-        extraSummary.textContent = `기록 ${extraTotal}회`;
-        extraSummary.style.display = 'inline-block';
-      } else {
-        extraSummary.style.display = 'none';
+      if (extraSummary) {
+        if (extraTotal > 0) {
+          extraSummary.textContent = `기록 ${extraTotal}회`;
+          extraSummary.style.display = 'inline-block';
+        } else {
+          extraSummary.style.display = 'none';
+        }
       }
-    }
-
-    function setExtraOpen(open) {
-      const panel = document.getElementById('extraPanel');
-      const toggle = document.getElementById('moreToggle');
-      const barBtn = document.getElementById('toggleTabBtn');
-      panel.classList.toggle('open', open);
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      barBtn.textContent = open ? '추가 항목 접기' : '추가 항목 열기';
-      try {
-        sessionStorage.setItem('prayer_extra_open', open ? '1' : '0');
-      } catch (e) {}
     }
 
     function setMainTab(tab) {
@@ -1998,13 +1980,6 @@
         if (!Number.isNaN(savedSize)) applyPrayerFontSize(savedSize);
       } catch (e) {}
 
-      try {
-        const wasOpen = sessionStorage.getItem('prayer_extra_open') === '1';
-        setExtraOpen(wasOpen);
-      } catch (e) {
-        setExtraOpen(false);
-      }
-
       document.getElementById('tabActivity').addEventListener('click', () => setMainTab('activity'));
       document.getElementById('tabPrayer').addEventListener('click', () => setMainTab('prayer'));
       document.getElementById('tabFrank').addEventListener('click', () => setMainTab('frank'));
@@ -2116,19 +2091,6 @@
         const idx = PRAYER_ORDER.indexOf(currentPrayerSection);
         if (idx < PRAYER_ORDER.length - 1) setPrayerSection(PRAYER_ORDER[idx + 1]);
         else setPrayerSection('all');
-      });
-
-      document.getElementById('moreToggle').addEventListener('click', () => {
-        const isOpen = document.getElementById('extraPanel').classList.contains('open');
-        setExtraOpen(!isOpen);
-      });
-
-      document.getElementById('toggleTabBtn').addEventListener('click', () => {
-        const isOpen = document.getElementById('extraPanel').classList.contains('open');
-        setExtraOpen(!isOpen);
-        if (!isOpen) {
-          document.getElementById('moreToggle').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
       });
 
       document.getElementById('editCancel').addEventListener('click', () => {
