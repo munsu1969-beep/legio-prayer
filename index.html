@@ -127,8 +127,8 @@
     /* 상단 메인 탭 */
     .main-tabs {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 4px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 3px;
       background: var(--surface-muted);
       padding: 4px;
       border-radius: 14px;
@@ -141,18 +141,24 @@
       background: transparent;
       color: var(--text-sub);
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 600;
-      height: 40px;
-      padding: 0 3px;
+      height: 50px;
+      padding: 4px 2px;
       border-radius: 10px;
       cursor: pointer;
-      display: inline-flex;
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 2px;
       white-space: nowrap;
       transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .main-tab .tab-ico {
+      font-size: 16px;
+      line-height: 1;
     }
 
     .main-tab.active {
@@ -769,6 +775,11 @@
       .prayer-card {
         padding: 15px 14px;
       }
+
+      .main-tab {
+        font-size: 10.5px;
+        height: 48px;
+      }
     }
 
     /* 총무 합산 화면 */
@@ -1014,16 +1025,19 @@
 
     <nav class="main-tabs" role="tablist" aria-label="화면 전환">
       <button type="button" class="main-tab active" id="tabActivity" role="tab" aria-selected="true" aria-controls="activityView">
-        📝 활동
+        <span class="tab-ico">📝</span><span>활동</span>
+      </button>
+      <button type="button" class="main-tab" id="tabMyStats" role="tab" aria-selected="false" aria-controls="myStatsView">
+        <span class="tab-ico">📈</span><span>내통계</span>
       </button>
       <button type="button" class="main-tab" id="tabPrayer" role="tab" aria-selected="false" aria-controls="prayerView">
-        📿 뗏세라
+        <span class="tab-ico">📿</span><span>뗏세라</span>
       </button>
       <button type="button" class="main-tab" id="tabFrank" role="tab" aria-selected="false" aria-controls="frankView">
-        ✝️ 더프
+        <span class="tab-ico">✝️</span><span>더프</span>
       </button>
       <button type="button" class="main-tab" id="tabSum" role="tab" aria-selected="false" aria-controls="sumView">
-        📊 합산
+        <span class="tab-ico">📊</span><span>합산</span>
       </button>
     </nav>
 
@@ -1034,6 +1048,41 @@
         <span>숫자를 누르면 직접 입력</span>
       </div>
       <div class="grid" id="primaryGrid"></div>
+    </section>
+
+    <!-- 내통계 화면 -->
+    <section class="view-panel" id="myStatsView" role="tabpanel" aria-labelledby="tabMyStats">
+      <div class="sum-card">
+        <div class="sum-card-title">
+          <span>① 내 누적 현황</span>
+          <span class="member-detail-meta" id="myStatsMeta">보낼 때마다 자동 누적</span>
+        </div>
+        <p class="sum-card-sub">활동 탭에서 ‘총무에게 보내기’로 복사하거나 카톡 공유하면 현재 카운팅이 0으로 리셋되고, 보낸 활동내역이 이곳에 누적돼요.</p>
+        <div class="sum-stats">
+          <div class="sum-stat-box">
+            <div class="sum-stat-label">제출 횟수</div>
+            <div class="sum-stat-value" id="myStatsSendCount">0회</div>
+          </div>
+          <div class="sum-stat-box gold">
+            <div class="sum-stat-label">누적 총합</div>
+            <div class="sum-stat-value" id="myStatsGrandTotal">0회</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sum-card">
+        <div class="sum-card-title">
+          <span>② 항목별 누적 합계</span>
+        </div>
+        <div id="myStatsTableWrap"></div>
+      </div>
+
+      <div class="sum-card">
+        <div class="sum-card-title">
+          <span>③ 제출 기록 내역</span>
+        </div>
+        <div class="member-detail-list" id="myStatsHistoryList"></div>
+      </div>
     </section>
 
     <!-- 뗏세라 기도문 화면 -->
@@ -1282,6 +1331,10 @@
       <button type="button" class="bar-btn primary" id="copyReportBtn">총무에게 보내기</button>
       <button type="button" class="bar-btn danger" id="resetBtn">초기화</button>
     </div>
+    <div class="bottom-inner hidden" id="myStatsBar">
+      <button type="button" class="bar-btn danger" id="myStatsResetBtn">누적치 리셋</button>
+      <button type="button" class="bar-btn primary" id="myStatsToActivityBtn">활동 기록으로</button>
+    </div>
     <div class="bottom-inner hidden" id="prayerBar">
       <button type="button" class="bar-btn" id="prevPrayerBtn">이전 기도</button>
       <button type="button" class="bar-btn primary" id="nextPrayerBtn">다음 기도 (까떼나)</button>
@@ -1326,7 +1379,7 @@
   <div class="modal-backdrop" id="copyModal">
     <div class="modal" role="dialog" aria-modal="true">
       <h2>총무에게 보내기</h2>
-      <p>이름을 한 번만 적어 두면 다음부터 자동 입력돼요. 맨 아래 코드는 총무님 앱에서 자동 합산할 때 쓰여요.</p>
+      <p>카톡 공유나 복사를 누르면 내통계에 누적된 뒤 현재 카운팅이 0으로 리셋돼요. 맨 아래 코드는 총무님 앱 자동 합산용이에요.</p>
       <label class="modal-label" for="memberNameInput">내 이름 (세례명)</label>
       <input type="text" class="modal-input-text" id="memberNameInput" maxlength="20" placeholder="예: 이문수(베드로)" />
       <textarea id="copyText" readonly></textarea>
@@ -1334,6 +1387,18 @@
         <button type="button" class="bar-btn" id="copyShareBtn">카톡 공유</button>
         <button type="button" class="bar-btn primary" id="copyDoBtn">복사하기</button>
         <button type="button" class="bar-btn" id="copyClose">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 내통계 누적치 리셋 확인 모달 -->
+  <div class="modal-backdrop" id="myStatsResetModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h2>내통계 누적치 리셋</h2>
+      <p>내통계에 누적된 합계와 제출 기록 내역을 모두 지울까요? 현재 활동 탭의 카운팅은 그대로 남아요.</p>
+      <div class="modal-actions">
+        <button type="button" class="bar-btn" id="myStatsResetCancel">취소</button>
+        <button type="button" class="bar-btn danger" style="flex:1;" id="myStatsResetConfirm">누적치 리셋</button>
       </div>
     </div>
   </div>
@@ -1397,12 +1462,172 @@
     const CUSTOM_TITLE_PLACEHOLDER = '직접 입력';
     const MEMBER_NAME_KEY = 'legio_member_name';
     const TREASURER_RECORDS_KEY = 'legio_treasurer_records';
+    const MY_STATS_KEY = 'legio_my_stats_history';
     const PRAYER_FONT_KEY = 'prayer_font_size';
     const PRAYER_ORDER = ['start', 'catena', 'end'];
     const PRAYER_LABELS = { start: '시작 기도', catena: '까떼나', end: '마침 기도', all: '전체 보기' };
     let currentPrayerSection = 'start';
     let prayerFontSize = 16;
     let treasurerRecords = {};
+    let myStatsHistory = [];
+
+    function nowTimeStr() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function loadMyStatsHistory() {
+      try {
+        const raw = localStorage.getItem(MY_STATS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function saveMyStatsHistory() {
+      try {
+        localStorage.setItem(MY_STATS_KEY, JSON.stringify(myStatsHistory));
+      } catch (e) {}
+    }
+
+    function archiveCurrentCountsToMyStats() {
+      const activeItems = ALL_ITEMS.filter((item) => counts[item.key] > 0);
+      if (activeItems.length === 0) return false;
+      const itemsObj = {};
+      let total = 0;
+      activeItems.forEach((item) => {
+        const val = counts[item.key];
+        total += val;
+        if (item.editableTitle) {
+          itemsObj[`custom:${itemTitle(item)}`] = val;
+        } else {
+          itemsObj[item.key] = val;
+        }
+      });
+      const rec = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        date: todayISO(),
+        time: nowTimeStr(),
+        total,
+        items: itemsObj
+      };
+      myStatsHistory.unshift(rec);
+      saveMyStatsHistory();
+      ALL_ITEMS.forEach((item) => saveCount(item.key, 0));
+      updateUI();
+      renderMyStatsView();
+      return true;
+    }
+
+    function renderMyStatsView() {
+      const sendCountEl = document.getElementById('myStatsSendCount');
+      const grandTotalEl = document.getElementById('myStatsGrandTotal');
+      const tableWrap = document.getElementById('myStatsTableWrap');
+      const historyList = document.getElementById('myStatsHistoryList');
+      if (!sendCountEl || !grandTotalEl || !tableWrap || !historyList) return;
+
+      const totals = {};
+      let grandTotal = 0;
+      myStatsHistory.forEach((rec) => {
+        if (!rec || !rec.items || typeof rec.items !== 'object') return;
+        Object.entries(rec.items).forEach(([k, v]) => {
+          const num = parseInt(v, 10);
+          if (!Number.isNaN(num) && num > 0) {
+            totals[k] = (totals[k] || 0) + num;
+            grandTotal += num;
+          }
+        });
+      });
+
+      sendCountEl.textContent = `${myStatsHistory.length}회`;
+      grandTotalEl.textContent = `${grandTotal}회`;
+
+      tableWrap.innerHTML = '';
+      const orderedKeys = [];
+      ALL_ITEMS.forEach((it) => {
+        if (it.editableTitle) return;
+        if (totals[it.key] > 0) orderedKeys.push(it.key);
+      });
+      Object.keys(totals).forEach((k) => {
+        if (!orderedKeys.includes(k) && totals[k] > 0) orderedKeys.push(k);
+      });
+
+      if (orderedKeys.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-hint';
+        empty.textContent = '아직 누적된 활동 내역이 없어요. 총무에게 보내기를 하면 자동으로 쌓여요.';
+        tableWrap.appendChild(empty);
+      } else {
+        const table = document.createElement('table');
+        table.className = 'sum-table';
+        const thead = document.createElement('thead');
+        const hr = document.createElement('tr');
+        const th1 = document.createElement('th');
+        th1.textContent = '항목';
+        const th2 = document.createElement('th');
+        th2.textContent = '누적';
+        hr.append(th1, th2);
+        thead.appendChild(hr);
+        table.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        orderedKeys.forEach((k) => {
+          const tr = document.createElement('tr');
+          const td1 = document.createElement('td');
+          td1.textContent = keyToLabel(k);
+          const td2 = document.createElement('td');
+          td2.textContent = `${totals[k]}회`;
+          tr.append(td1, td2);
+          tbody.appendChild(tr);
+        });
+        const totalTr = document.createElement('tr');
+        totalTr.className = 'total-row';
+        const t1 = document.createElement('td');
+        t1.textContent = '누적 합계';
+        const t2 = document.createElement('td');
+        t2.textContent = `${grandTotal}회`;
+        totalTr.append(t1, t2);
+        tbody.appendChild(totalTr);
+
+        table.appendChild(tbody);
+        tableWrap.appendChild(table);
+      }
+
+      historyList.innerHTML = '';
+      if (myStatsHistory.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-hint';
+        empty.textContent = '제출 기록이 아직 없어요.';
+        historyList.appendChild(empty);
+      } else {
+        myStatsHistory.forEach((rec) => {
+          const card = document.createElement('div');
+          card.className = 'member-detail-card';
+          const head = document.createElement('div');
+          head.className = 'member-detail-head';
+          const title = document.createElement('div');
+          title.className = 'member-detail-name';
+          title.textContent = `${rec.date}${rec.time ? ' ' + rec.time : ''}`;
+          const meta = document.createElement('div');
+          meta.className = 'member-detail-meta';
+          meta.textContent = `총 ${rec.total || 0}회`;
+          head.append(title, meta);
+
+          const body = document.createElement('div');
+          body.className = 'member-detail-items';
+          const parts = Object.entries(rec.items || {})
+            .filter(([, v]) => parseInt(v, 10) > 0)
+            .map(([k, v]) => `${keyToLabel(k)} ${v}`);
+          body.textContent = parts.join(' · ') || '기록 없음';
+
+          card.append(head, body);
+          historyList.appendChild(card);
+        });
+      }
+    }
 
     function todayISO() {
       const d = new Date();
@@ -1630,12 +1855,15 @@
 
     function setMainTab(tab) {
       const isActivity = tab === 'activity';
+      const isMyStats = tab === 'mystats';
       const isPrayer = tab === 'prayer';
       const isFrank = tab === 'frank';
       const isSum = tab === 'sum';
 
       document.getElementById('tabActivity').classList.toggle('active', isActivity);
       document.getElementById('tabActivity').setAttribute('aria-selected', isActivity ? 'true' : 'false');
+      document.getElementById('tabMyStats').classList.toggle('active', isMyStats);
+      document.getElementById('tabMyStats').setAttribute('aria-selected', isMyStats ? 'true' : 'false');
       document.getElementById('tabPrayer').classList.toggle('active', isPrayer);
       document.getElementById('tabPrayer').setAttribute('aria-selected', isPrayer ? 'true' : 'false');
       document.getElementById('tabFrank').classList.toggle('active', isFrank);
@@ -1644,15 +1872,18 @@
       document.getElementById('tabSum').setAttribute('aria-selected', isSum ? 'true' : 'false');
 
       document.getElementById('activityView').classList.toggle('active', isActivity);
+      document.getElementById('myStatsView').classList.toggle('active', isMyStats);
       document.getElementById('prayerView').classList.toggle('active', isPrayer);
       document.getElementById('frankView').classList.toggle('active', isFrank);
       document.getElementById('sumView').classList.toggle('active', isSum);
 
       document.getElementById('activityBar').classList.toggle('hidden', !isActivity);
+      document.getElementById('myStatsBar').classList.toggle('hidden', !isMyStats);
       document.getElementById('prayerBar').classList.toggle('hidden', !isPrayer);
       document.getElementById('frankBar').classList.toggle('hidden', !isFrank);
       document.getElementById('sumBar').classList.toggle('hidden', !isSum);
 
+      if (isMyStats) renderMyStatsView();
       if (isSum) renderTreasurerView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1941,8 +2172,10 @@
       });
 
       treasurerRecords = loadTreasurerRecords();
+      myStatsHistory = loadMyStatsHistory();
       updateUI();
       highlightTodayMystery();
+      renderMyStatsView();
       renderTreasurerView();
 
       try {
@@ -1951,9 +2184,29 @@
       } catch (e) {}
 
       document.getElementById('tabActivity').addEventListener('click', () => setMainTab('activity'));
+      document.getElementById('tabMyStats').addEventListener('click', () => setMainTab('mystats'));
       document.getElementById('tabPrayer').addEventListener('click', () => setMainTab('prayer'));
       document.getElementById('tabFrank').addEventListener('click', () => setMainTab('frank'));
       document.getElementById('tabSum').addEventListener('click', () => setMainTab('sum'));
+
+      // 내통계 이벤트
+      document.getElementById('myStatsToActivityBtn').addEventListener('click', () => setMainTab('activity'));
+
+      document.getElementById('myStatsResetBtn').addEventListener('click', () => {
+        document.getElementById('myStatsResetModal').classList.add('open');
+      });
+
+      document.getElementById('myStatsResetCancel').addEventListener('click', () => {
+        document.getElementById('myStatsResetModal').classList.remove('open');
+      });
+
+      document.getElementById('myStatsResetConfirm').addEventListener('click', () => {
+        myStatsHistory = [];
+        saveMyStatsHistory();
+        renderMyStatsView();
+        document.getElementById('myStatsResetModal').classList.remove('open');
+        showToast('내통계 누적치를 모두 리셋했어요');
+      });
 
       // 총무 합산 이벤트
       document.getElementById('sumPasteClearBtn').addEventListener('click', () => {
@@ -2113,16 +2366,34 @@
       document.getElementById('copyDoBtn').addEventListener('click', () => {
         const text = buildSummaryText();
         document.getElementById('copyText').value = text;
-        copyTextToClipboard(text, '복사했어요! 카톡에 붙여넣어 보내세요');
+        const archived = archiveCurrentCountsToMyStats();
+        copyTextToClipboard(
+          text,
+          archived ? '복사 완료! 내통계 누적 후 카운팅을 리셋했어요' : '복사했어요! (기록된 활동이 없어 리셋하지 않았어요)'
+        );
+        if (archived) {
+          document.getElementById('copyModal').classList.remove('open');
+        }
       });
 
       document.getElementById('copyShareBtn').addEventListener('click', () => {
         const text = buildSummaryText();
         document.getElementById('copyText').value = text;
         if (navigator.share) {
-          navigator.share({ title: '레지오활동 기록', text }).catch(() => {});
+          navigator.share({ title: '레지오활동 기록', text }).then(() => {
+            const archived = archiveCurrentCountsToMyStats();
+            document.getElementById('copyModal').classList.remove('open');
+            showToast(archived ? '전송 완료! 내통계 누적 후 카운팅을 리셋했어요' : '공유했어요!');
+          }).catch(() => {});
         } else {
-          copyTextToClipboard(text, '복사했어요! 카톡에 붙여넣어 보내세요');
+          const archived = archiveCurrentCountsToMyStats();
+          copyTextToClipboard(
+            text,
+            archived ? '복사 완료! 내통계 누적 후 카운팅을 리셋했어요' : '복사했어요! (기록된 활동이 없어 리셋하지 않았어요)'
+          );
+          if (archived) {
+            document.getElementById('copyModal').classList.remove('open');
+          }
         }
       });
 
