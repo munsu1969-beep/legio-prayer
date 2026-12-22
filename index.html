@@ -1221,30 +1221,9 @@
     <section class="view-panel" id="myStatsView" role="tabpanel" aria-labelledby="tabMyStats">
       <div class="sum-card">
         <div class="sum-card-title">
-          <span>① 내 누적 현황</span>
-          <span class="member-detail-meta" id="myStatsMeta">보낼 때마다 자동 누적</span>
-        </div>
-        <p class="sum-card-sub">활동 탭에서 ‘총무에게 보내기’로 복사하거나 카톡 공유하면 현재 카운팅이 0으로 리셋되고, 보낸 활동내역이 이곳에 누적돼요.</p>
-        <div class="sum-stats" style="grid-template-columns:1fr;">
-          <div class="sum-stat-box">
-            <div class="sum-stat-label">제출 횟수</div>
-            <div class="sum-stat-value" id="myStatsSendCount">0회</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="sum-card">
-        <div class="sum-card-title">
-          <span>② 항목별 누적</span>
+          <span>항목별 누적</span>
         </div>
         <div id="myStatsTableWrap"></div>
-      </div>
-
-      <div class="sum-card">
-        <div class="sum-card-title">
-          <span>③ 제출 기록 내역</span>
-        </div>
-        <div class="member-detail-list" id="myStatsHistoryList"></div>
       </div>
     </section>
 
@@ -1764,10 +1743,8 @@
     }
 
     function renderMyStatsView() {
-      const sendCountEl = document.getElementById('myStatsSendCount');
       const tableWrap = document.getElementById('myStatsTableWrap');
-      const historyList = document.getElementById('myStatsHistoryList');
-      if (!sendCountEl || !tableWrap || !historyList) return;
+      if (!tableWrap) return;
 
       const totals = {};
       myStatsHistory.forEach((rec) => {
@@ -1779,8 +1756,6 @@
           }
         });
       });
-
-      sendCountEl.textContent = `${myStatsHistory.length}회`;
 
       tableWrap.innerHTML = '';
       const orderedKeys = [];
@@ -1823,38 +1798,6 @@
 
         table.appendChild(tbody);
         tableWrap.appendChild(table);
-      }
-
-      historyList.innerHTML = '';
-      if (myStatsHistory.length === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'empty-hint';
-        empty.textContent = '제출 기록이 아직 없어요.';
-        historyList.appendChild(empty);
-      } else {
-        myStatsHistory.forEach((rec) => {
-          const card = document.createElement('div');
-          card.className = 'member-detail-card';
-          const head = document.createElement('div');
-          head.className = 'member-detail-head';
-          const title = document.createElement('div');
-          title.className = 'member-detail-name';
-          title.textContent = `${rec.date}${rec.time ? ' ' + rec.time : ''}`;
-          const meta = document.createElement('div');
-          meta.className = 'member-detail-meta';
-          meta.textContent = `총 ${rec.total || 0}회`;
-          head.append(title, meta);
-
-          const body = document.createElement('div');
-          body.className = 'member-detail-items';
-          const parts = Object.entries(rec.items || {})
-            .filter(([, v]) => parseInt(v, 10) > 0)
-            .map(([k, v]) => `${keyToLabel(k)} ${v}`);
-          body.textContent = parts.join(' · ') || '기록 없음';
-
-          card.append(head, body);
-          historyList.appendChild(card);
-        });
       }
     }
 
