@@ -1044,6 +1044,44 @@
       line-height: 1.5;
     }
 
+    .sum-custom-input {
+      width: 100%;
+      height: 34px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 8px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .sum-custom-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .sum-custom-val {
+      width: 72px;
+      height: 34px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 8px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .sum-custom-val:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
     .empty-hint {
       font-size: 13px;
       color: var(--text-sub);
@@ -2256,6 +2294,37 @@
       return { added, accumulated, skipped };
     }
 
+    const SUM_CUSTOM_STORAGE_KEY = 'legio_treasurer_custom_rows';
+    let treasurerCustomRows = [
+      { label: '', value: 0 },
+      { label: '', value: 0 },
+      { label: '', value: 0 }
+    ];
+
+    function loadTreasurerCustomRows() {
+      try {
+        const raw = localStorage.getItem(SUM_CUSTOM_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length === 3) {
+          treasurerCustomRows = parsed.map((r) => ({
+            label: typeof r?.label === 'string' ? r.label : '',
+            value: Math.max(0, parseInt(r?.value, 10) || 0)
+          }));
+        }
+      } catch (e) {}
+    }
+
+    function saveTreasurerCustomRows() {
+      try {
+        localStorage.setItem(SUM_CUSTOM_STORAGE_KEY, JSON.stringify(treasurerCustomRows));
+      } catch (e) {}
+    }
+
+    function getCustomRowsTotal() {
+      return treasurerCustomRows.reduce((s, r) => s + (Math.max(0, parseInt(r.value, 10) || 0)), 0);
+    }
+
     function computeTreasurerTotals() {
       const memberList = Object.values(treasurerRecords);
       const totals = {};
@@ -2283,7 +2352,7 @@
         ...Array.from(customKeys)
       ];
 
-      return { memberList, totals, orderedKeys, grandTotal };
+      return { memberList, totals, orderedKeys, grandTotal, combinedGrandTotal: grandTotal + getCustomRowsTotal() };
     }
 
     function renderTreasurerView() {
@@ -2308,9 +2377,54 @@
         tbody.appendChild(tr);
       });
 
+      const totalValTd = document.createElement('td');
+      const updateTotalRow = () => {
+        totalValTd.textContent = `${grandTotal + getCustomRowsTotal()}회`;
+      };
+
+      treasurerCustomRows.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = 'sum-custom-row';
+        const tdName = document.createElement('td');
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.className = 'sum-custom-input';
+        nameInput.placeholder = `직접 입력 ${idx + 1}`;
+        nameInput.value = row.label || '';
+        nameInput.setAttribute('aria-label', `직접 입력 항목명 ${idx + 1}`);
+        nameInput.addEventListener('input', () => {
+          treasurerCustomRows[idx].label = nameInput.value;
+          saveTreasurerCustomRows();
+        });
+        tdName.appendChild(nameInput);
+
+        const tdVal = document.createElement('td');
+        tdVal.style.textAlign = 'right';
+        const valInput = document.createElement('input');
+        valInput.type = 'number';
+        valInput.min = '0';
+        valInput.inputMode = 'numeric';
+        valInput.className = 'sum-custom-val';
+        valInput.value = String(Math.max(0, parseInt(row.value, 10) || 0));
+        valInput.setAttribute('aria-label', `직접 입력 횟수 ${idx + 1}`);
+        valInput.addEventListener('input', () => {
+          const n = Math.max(0, parseInt(valInput.value, 10) || 0);
+          treasurerCustomRows[idx].value = n;
+          saveTreasurerCustomRows();
+          updateTotalRow();
+        });
+        tdVal.appendChild(valInput);
+
+        tr.append(tdName, tdVal);
+        tbody.appendChild(tr);
+      });
+
       const totalTr = document.createElement('tr');
       totalTr.className = 'total-row';
-      totalTr.innerHTML = `<td>총합 (${memberList.length}명)</td><td>${grandTotal}회</td>`;
+      const totalLabelTd = document.createElement('td');
+      totalLabelTd.textContent = `총합 (${memberList.length}명)`;
+      updateTotalRow();
+      totalTr.append(totalLabelTd, totalValTd);
       tbody.appendChild(totalTr);
       table.appendChild(tbody);
 
@@ -2378,20 +2492,28 @@
     }
 
     function buildTreasurerCopyText() {
-      const { memberList, totals, orderedKeys, grandTotal } = computeTreasurerTotals();
-      if (memberList.length === 0) {
+      const { memberList, totals, orderedKeys, combinedGrandTotal } = computeTreasurerTotals();
+      const customLines = treasurerCustomRows
+        .map((r, idx) => ({ label: (r.label || '').trim() || `직접 입력 ${idx + 1}`, value: Math.max(0, parseInt(r.value, 10) || 0) }))
+        .filter((r) => r.value > 0)
+        .map((r) => `${r.label} ${r.value}`);
+      if (memberList.length === 0 && customLines.length === 0) {
         return '집계된 단원 기록이 없습니다.';
       }
       const names = memberList.map((r) => r.name).sort((a, b) => a.localeCompare(b, 'ko')).join(', ');
-      const lines = orderedKeys
-        .filter((k) => (totals[k] || 0) > 0)
-        .map((k) => `${keyToLabel(k)} ${totals[k]}`);
-      return `[레지오활동 전체 합계 · ${todayISO()}]\n제출 단원 (${memberList.length}명): ${names}\n\n${lines.join('\n')}\n\n총합 ${grandTotal}회`;
+      const lines = [
+        ...orderedKeys.filter((k) => (totals[k] || 0) > 0).map((k) => `${keyToLabel(k)} ${totals[k]}`),
+        ...customLines
+      ];
+      return `[레지오활동 전체 합계 · ${todayISO()}]\n제출 단원 (${memberList.length}명): ${names || '직접 입력'}\n\n${lines.join('\n')}\n\n총합 ${combinedGrandTotal}회`;
     }
 
     function downloadTreasurerCsv() {
-      const { memberList, totals, orderedKeys, grandTotal } = computeTreasurerTotals();
-      if (memberList.length === 0) {
+      const { memberList, totals, orderedKeys, combinedGrandTotal } = computeTreasurerTotals();
+      const activeCustom = treasurerCustomRows
+        .map((r, idx) => ({ label: (r.label || '').trim() || `직접 입력 ${idx + 1}`, value: Math.max(0, parseInt(r.value, 10) || 0) }))
+        .filter((r) => r.value > 0 || (r.label && !r.label.startsWith('직접 입력 ')));
+      if (memberList.length === 0 && activeCustom.length === 0) {
         showToast('저장할 집계 내역이 없어요');
         return;
       }
@@ -2409,9 +2531,14 @@
         rows.push(row.map(escapeCsv).join(','));
       });
 
+      activeCustom.forEach((r) => {
+        const row = [r.label, r.value, ...sorted.map(() => 0)];
+        rows.push(row.map(escapeCsv).join(','));
+      });
+
       const totalRow = [
         '총합',
-        grandTotal,
+        combinedGrandTotal,
         ...sorted.map((r) => Object.values(r.items || {}).reduce((s, v) => s + (parseInt(v, 10) || 0), 0))
       ];
       rows.push(totalRow.map(escapeCsv).join(','));
@@ -2438,6 +2565,7 @@
       });
 
       treasurerRecords = loadTreasurerRecords();
+      loadTreasurerCustomRows();
       myStatsHistory = loadMyStatsHistory();
       treasurerInfo = loadTreasurerInfo();
       const loadedFromUrl = applyTreasurerFromUrl();
@@ -2575,7 +2703,9 @@
 
       document.getElementById('sumResetConfirm').addEventListener('click', () => {
         treasurerRecords = {};
+        treasurerCustomRows = treasurerCustomRows.map((r) => ({ label: r.label || '', value: 0 }));
         saveTreasurerRecords();
+        saveTreasurerCustomRows();
         renderTreasurerView();
         document.getElementById('sumResetModal').classList.remove('open');
         showToast('합산 내역을 모두 지웠어요');
