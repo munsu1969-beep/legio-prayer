@@ -1400,33 +1400,15 @@
 
       <div class="sum-card">
         <div class="sum-card-title">
-          <span>③ 전체 단원 누적 현황</span>
+          <span>③ 전체 항목별 누적표</span>
           <span class="member-detail-meta" id="sumMemberGoal">단원 11명 기준</span>
-        </div>
-        <div class="sum-stats">
-          <div class="sum-stat-box">
-            <div class="sum-stat-label">제출 단원</div>
-            <div class="sum-stat-value" id="sumMemberCount">0명</div>
-          </div>
-          <div class="sum-stat-box gold">
-            <div class="sum-stat-label">전체 누적</div>
-            <div class="sum-stat-value" id="sumGrandTotal">0회</div>
-          </div>
-        </div>
-        <div class="member-chips" id="sumMemberChips"></div>
-        <div class="empty-hint" id="sumMembersEmpty">아직 추가된 단원 기록이 없어요.</div>
-      </div>
-
-      <div class="sum-card">
-        <div class="sum-card-title">
-          <span>④ 전체 항목별 누적표</span>
         </div>
         <div id="sumTableWrap"></div>
       </div>
 
       <div class="sum-card">
         <div class="sum-card-title">
-          <span>⑤ 단원별 제출 내역</span>
+          <span>④ 단원별 제출 내역</span>
         </div>
         <div class="member-detail-list" id="sumMemberDetails"></div>
       </div>
@@ -2306,70 +2288,34 @@
 
     function renderTreasurerView() {
       const { memberList, totals, orderedKeys, grandTotal } = computeTreasurerTotals();
-      document.getElementById('sumMemberCount').textContent = `${memberList.length}명`;
-      document.getElementById('sumGrandTotal').textContent = `${grandTotal}회`;
-
-      const chipsEl = document.getElementById('sumMemberChips');
-      const emptyEl = document.getElementById('sumMembersEmpty');
-      chipsEl.innerHTML = '';
-      if (memberList.length === 0) {
-        emptyEl.style.display = 'block';
-      } else {
-        emptyEl.style.display = 'none';
-        memberList
-          .slice()
-          .sort((a, b) => a.name.localeCompare(b.name, 'ko'))
-          .forEach((rec) => {
-            const chip = document.createElement('span');
-            chip.className = 'member-chip';
-            const label = document.createElement('span');
-            label.textContent = rec.name;
-            const rm = document.createElement('button');
-            rm.type = 'button';
-            rm.textContent = '×';
-            rm.setAttribute('aria-label', `${rec.name} 삭제`);
-            rm.addEventListener('click', () => {
-              delete treasurerRecords[rec.name];
-              saveTreasurerRecords();
-              renderTreasurerView();
-              showToast(`${rec.name}님 기록을 뺐어요`);
-            });
-            chip.append(label, rm);
-            chipsEl.appendChild(chip);
-          });
-      }
 
       const tableWrap = document.getElementById('sumTableWrap');
-      if (memberList.length === 0) {
-        tableWrap.innerHTML = '<div class="empty-hint">단원 메시지를 추가하면 항목별 합계가 자동으로 계산돼요.</div>';
-      } else {
-        const table = document.createElement('table');
-        table.className = 'sum-table';
-        const thead = document.createElement('thead');
-        thead.innerHTML = '<tr><th>항목</th><th>합계</th></tr>';
-        table.appendChild(thead);
+      const table = document.createElement('table');
+      table.className = 'sum-table';
+      const thead = document.createElement('thead');
+      thead.innerHTML = '<tr><th>항목</th><th>누적</th></tr>';
+      table.appendChild(thead);
 
-        const tbody = document.createElement('tbody');
-        orderedKeys.forEach((k) => {
-          const val = totals[k] || 0;
-          const tr = document.createElement('tr');
-          const tdName = document.createElement('td');
-          tdName.textContent = keyToLabel(k);
-          const tdVal = document.createElement('td');
-          tdVal.textContent = `${val}`;
-          tr.append(tdName, tdVal);
-          tbody.appendChild(tr);
-        });
+      const tbody = document.createElement('tbody');
+      orderedKeys.forEach((k) => {
+        const val = totals[k] || 0;
+        const tr = document.createElement('tr');
+        const tdName = document.createElement('td');
+        tdName.textContent = keyToLabel(k);
+        const tdVal = document.createElement('td');
+        tdVal.textContent = `${val}`;
+        tr.append(tdName, tdVal);
+        tbody.appendChild(tr);
+      });
 
-        const totalTr = document.createElement('tr');
-        totalTr.className = 'total-row';
-        totalTr.innerHTML = `<td>총합 (${memberList.length}명)</td><td>${grandTotal}회</td>`;
-        tbody.appendChild(totalTr);
-        table.appendChild(tbody);
+      const totalTr = document.createElement('tr');
+      totalTr.className = 'total-row';
+      totalTr.innerHTML = `<td>총합 (${memberList.length}명)</td><td>${grandTotal}회</td>`;
+      tbody.appendChild(totalTr);
+      table.appendChild(tbody);
 
-        tableWrap.innerHTML = '';
-        tableWrap.appendChild(table);
-      }
+      tableWrap.innerHTML = '';
+      tableWrap.appendChild(table);
 
       const detailsEl = document.getElementById('sumMemberDetails');
       detailsEl.innerHTML = '';
@@ -2386,10 +2332,40 @@
             card.className = 'member-detail-item';
             const head = document.createElement('div');
             head.className = 'member-detail-head';
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = rec.name;
+            const rightWrap = document.createElement('span');
+            rightWrap.style.display = 'inline-flex';
+            rightWrap.style.alignItems = 'center';
+            rightWrap.style.gap = '6px';
             const countLabel = (parseInt(rec.submitCount, 10) || 1) > 1
               ? `누적 ${rec.submitCount}회 · `
               : '';
-            head.innerHTML = `<span>${rec.name}</span><span class="member-detail-meta">${countLabel}${rec.date || ''} · ${recTotal}회</span>`;
+            const metaSpan = document.createElement('span');
+            metaSpan.className = 'member-detail-meta';
+            metaSpan.textContent = `${countLabel}${rec.date || ''} · ${recTotal}회`;
+            const rm = document.createElement('button');
+            rm.type = 'button';
+            rm.className = 'member-chip-rm';
+            rm.textContent = '×';
+            rm.style.border = 'none';
+            rm.style.background = 'rgba(0,0,0,0.06)';
+            rm.style.color = '#6b655c';
+            rm.style.borderRadius = '999px';
+            rm.style.width = '22px';
+            rm.style.height = '22px';
+            rm.style.fontSize = '13px';
+            rm.style.cursor = 'pointer';
+            rm.style.lineHeight = '1';
+            rm.setAttribute('aria-label', `${rec.name} 삭제`);
+            rm.addEventListener('click', () => {
+              delete treasurerRecords[rec.name];
+              saveTreasurerRecords();
+              renderTreasurerView();
+              showToast(`${rec.name}님 기록을 뺐어요`);
+            });
+            rightWrap.append(metaSpan, rm);
+            head.append(nameSpan, rightWrap);
             const body = document.createElement('div');
             body.className = 'member-detail-body';
             body.textContent = entries.length > 0
