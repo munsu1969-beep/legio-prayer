@@ -1393,11 +1393,12 @@
         <div class="sum-card-title">
           <span>② 단원 메시지 붙여넣기</span>
         </div>
-        <p class="sum-card-sub">카톡으로 받은 단원 메시지를 붙여넣고 ‘합산에 추가’를 누르세요. 여러 명을 한꺼번에 붙여넣어도 되고, 같은 이름이 다시 들어오면 최신 기록으로 자동 교체돼요.</p>
-        <textarea class="sum-textarea" id="sumPasteInput" placeholder="여기에 카톡으로 받은 [레지오활동] 메시지를 붙여넣으세요."></textarea>
+        <p class="sum-card-sub">카톡의 <strong>자동 합산 링크</strong>를 누르면 바로 합산돼요. 복사해 둔 메시지가 있으면 <strong>클립보드 바로 합산</strong>을 눌러도 되고, 아래 칸에 여러 명을 한꺼번에 붙여넣을 수도 있어요.</p>
+        <textarea class="sum-textarea" id="sumPasteInput" placeholder="여기에 카톡으로 받은 [레지오활동] 메시지나 자동 합산 링크를 붙여넣으세요."></textarea>
         <div class="sum-actions">
-          <button type="button" class="bar-btn" id="sumPasteClearBtn">입력 지우기</button>
-          <button type="button" class="bar-btn primary" id="sumImportBtn">합산에 추가</button>
+          <button type="button" class="bar-btn" id="sumPasteClearBtn" style="flex:0.75;">지우기</button>
+          <button type="button" class="bar-btn" id="sumClipboardBtn" style="flex:1.25;">클립보드 바로 합산</button>
+          <button type="button" class="bar-btn primary" id="sumImportBtn" style="flex:1;">합산에 추가</button>
         </div>
       </div>
 
@@ -2164,9 +2165,67 @@
         i: payloadItems
       };
 
+      const baseUrl = (window.location.origin && window.location.origin !== 'null'
+        ? window.location.origin + window.location.pathname
+        : 'https://munsu1969-beep.github.io/legio-prayer/');
+      const addLink = `${baseUrl}?add=${encodePayloadBase64Url(payload)}`;
+
       const header = `[레지오활동] ${memberName} · ${dateStr}`;
       const body = lines.length > 0 ? lines.join('\n') : '기록된 기도 항목이 없습니다.';
-      return `${header}\n${body}\n총합 ${total}회\n#LEGIO1:${JSON.stringify(payload)}`;
+      return `${header}\n${body}\n총합 ${total}회\n\n👇 총무님 자동 합산 (누르면 바로 추가)\n${addLink}\n\n#LEGIO1:${JSON.stringify(payload)}`;
+    }
+
+    function encodePayloadBase64Url(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+    }
+
+    function decodePayloadBase64Url(str) {
+      const b64 = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+      const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
+      const bin = atob(b64 + pad);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function normalizeLegioRecord(obj) {
+      if (!obj || typeof obj !== 'object' || !obj.i || typeof obj.i !== 'object') return null;
+      const name = String(obj.n || '').trim() || '이름미입력';
+      const date = String(obj.d || todayISO()).trim();
+      const cleanItems = {};
+      Object.entries(obj.i).forEach(([k, v]) => {
+        const num = parseInt(v, 10);
+        if (!Number.isNaN(num) && num > 0) cleanItems[k] = num;
+      });
+      return { name, date, items: cleanItems };
+    }
+
+    function applyAddFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const addParam = (params.get('add') || '').trim();
+        if (!addParam) return null;
+        const obj = decodePayloadBase64Url(addParam);
+        const rec = normalizeLegioRecord(obj);
+        if (!rec) return null;
+        const existed = !!treasurerRecords[rec.name];
+        treasurerRecords[rec.name] = rec;
+        saveTreasurerRecords();
+        const total = Object.values(rec.items).reduce((s, v) => s + (parseInt(v, 10) || 0), 0);
+        try {
+          params.delete('add');
+          const nextQs = params.toString();
+          const nextUrl = window.location.pathname + (nextQs ? `?${nextQs}` : '') + window.location.hash;
+          window.history.replaceState({}, '', nextUrl);
+        } catch (e) {}
+        return { name: rec.name, total, existed };
+      } catch (e) {
+        return null;
+      }
     }
 
     function keyToLabel(k) {
@@ -2177,24 +2236,38 @@
 
     function parseLegioMessages(text) {
       const found = [];
-      const regex = /#LEGIO1:(\{[^\n\r]*\})/g;
+      const raw = String(text || '');
+      const jsonRegex = /#LEGIO1:(\{[^\n\r]*\})/g;
       let match;
-      while ((match = regex.exec(text)) !== null) {
+      while ((match = jsonRegex.exec(raw)) !== null) {
         try {
-          const obj = JSON.parse(match[1]);
-          if (obj && typeof obj === 'object' && obj.i && typeof obj.i === 'object') {
-            const name = String(obj.n || '').trim() || '이름미입력';
-            const date = String(obj.d || todayISO()).trim();
-            const cleanItems = {};
-            Object.entries(obj.i).forEach(([k, v]) => {
-              const num = parseInt(v, 10);
-              if (!Number.isNaN(num) && num > 0) cleanItems[k] = num;
-            });
-            found.push({ name, date, items: cleanItems });
-          }
+          const rec = normalizeLegioRecord(JSON.parse(match[1]));
+          if (rec) found.push(rec);
         } catch (e) {}
       }
+      if (found.length === 0) {
+        const linkRegex = /[?&]add=([A-Za-z0-9\-_]+)/g;
+        while ((match = linkRegex.exec(raw)) !== null) {
+          try {
+            const rec = normalizeLegioRecord(decodePayloadBase64Url(match[1]));
+            if (rec) found.push(rec);
+          } catch (e) {}
+        }
+      }
       return found;
+    }
+
+    function importLegioRecords(parsed) {
+      let added = 0;
+      let updated = 0;
+      parsed.forEach((rec) => {
+        if (treasurerRecords[rec.name]) updated += 1;
+        else added += 1;
+        treasurerRecords[rec.name] = rec;
+      });
+      saveTreasurerRecords();
+      renderTreasurerView();
+      return { added, updated };
     }
 
     function computeTreasurerTotals() {
@@ -2385,12 +2458,17 @@
       myStatsHistory = loadMyStatsHistory();
       treasurerInfo = loadTreasurerInfo();
       const loadedFromUrl = applyTreasurerFromUrl();
+      const autoAdded = applyAddFromUrl();
       updateUI();
       highlightTodayMystery();
       renderMyStatsView();
       renderTreasurerView();
       renderTreasurerConfig();
-      if (loadedFromUrl) {
+      if (autoAdded) {
+        setMainTab('sum');
+        const actionWord = autoAdded.existed ? '갱신' : '자동 합산';
+        setTimeout(() => showToast(`${autoAdded.name} 님 기록을 ${actionWord}했어요 (총 ${autoAdded.total}회)`), 250);
+      } else if (loadedFromUrl) {
         const label = [treasurerInfo.name, treasurerInfo.phone].filter(Boolean).join(' ');
         setTimeout(() => showToast(`총무 자동 지정: ${label}`), 250);
       }
@@ -2467,22 +2545,33 @@
         document.getElementById('sumPasteInput').value = '';
       });
 
+      document.getElementById('sumClipboardBtn').addEventListener('click', () => {
+        if (!navigator.clipboard || !navigator.clipboard.readText) {
+          showToast('이 환경에서는 클립보드 자동 읽기가 안 돼요. 아래 칸에 붙여넣어 주세요');
+          return;
+        }
+        navigator.clipboard.readText().then((clipText) => {
+          const parsed = parseLegioMessages(clipText);
+          if (parsed.length === 0) {
+            showToast('클립보드에 자동 합산 링크나 #LEGIO1 코드가 없어요');
+            return;
+          }
+          const { added, updated } = importLegioRecords(parsed);
+          document.getElementById('sumPasteInput').value = '';
+          showToast(`클립보드 합산 완료! 추가 ${added}명 · 업데이트 ${updated}명`);
+        }).catch(() => {
+          showToast('클립보드 권한이 허용되지 않았어요. 아래 칸에 붙여넣어 주세요');
+        });
+      });
+
       document.getElementById('sumImportBtn').addEventListener('click', () => {
         const raw = document.getElementById('sumPasteInput').value;
         const parsed = parseLegioMessages(raw);
         if (parsed.length === 0) {
-          showToast('인식할 수 있는 #LEGIO1 코드가 없어요');
+          showToast('인식할 수 있는 자동 합산 링크나 #LEGIO1 코드가 없어요');
           return;
         }
-        let added = 0;
-        let updated = 0;
-        parsed.forEach((rec) => {
-          if (treasurerRecords[rec.name]) updated += 1;
-          else added += 1;
-          treasurerRecords[rec.name] = rec;
-        });
-        saveTreasurerRecords();
-        renderTreasurerView();
+        const { added, updated } = importLegioRecords(parsed);
         document.getElementById('sumPasteInput').value = '';
         showToast(`새로 추가 ${added}명 · 업데이트 ${updated}명`);
       });
