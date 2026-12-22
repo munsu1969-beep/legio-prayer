@@ -835,6 +835,79 @@
       gap: 8px;
     }
 
+    .sum-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .sum-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .sum-field input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 14px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .sum-field input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .sum-note {
+      margin: 0 0 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--text-sub);
+    }
+
+    .recipient-banner {
+      margin: 0 0 12px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+
+    .recipient-banner.empty {
+      background: var(--bg);
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .bar-btn.kakao {
+      background: #fee500;
+      border-color: #ebd400;
+      color: #191919;
+    }
+
+    .bar-btn.sms {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+    }
+
     .sum-stats {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1280,7 +1353,31 @@
     <section class="view-panel" id="sumView" role="tabpanel" aria-labelledby="tabSum">
       <div class="sum-card">
         <div class="sum-card-title">
-          <span>① 단원 메시지 붙여넣기</span>
+          <span>① 총무 지정</span>
+          <span class="member-detail-meta" id="treasurerStatus">미지정</span>
+        </div>
+        <p class="sum-card-sub">여기서 총무님을 지정해 두면 ‘총무에게 보내기’를 눌렀을 때 받는 사람으로 표시돼요.</p>
+        <div class="sum-input-group">
+          <div class="sum-field">
+            <label for="treasurerNameInput">총무 이름 (세례명)</label>
+            <input type="text" id="treasurerNameInput" maxlength="20" placeholder="예: 홍길동(요셉)" />
+          </div>
+          <div class="sum-field">
+            <label for="treasurerPhoneInput">총무 휴대폰 번호 (문자 바로 보내기용)</label>
+            <input type="tel" id="treasurerPhoneInput" maxlength="20" inputmode="tel" placeholder="예: 010-1234-5678" />
+          </div>
+        </div>
+        <p class="sum-note">※ 웹앱 보안상 카톡은 특정 친구에게 자동 직송이 안 되어 카톡 창에서 총무님을 한 번 선택해야 해요. 번호를 넣어 두시면 <strong>문자로 바로 보내기</strong>로 지정된 총무님께 바로 열려요.</p>
+        <div class="sum-actions">
+          <button type="button" class="bar-btn danger" id="treasurerClearBtn" style="flex:0.7;">해제</button>
+          <button type="button" class="bar-btn" id="treasurerLinkBtn" style="flex:1.15;">지정 링크 복사</button>
+          <button type="button" class="bar-btn primary" id="treasurerSaveBtn" style="flex:1;">총무 저장</button>
+        </div>
+      </div>
+
+      <div class="sum-card">
+        <div class="sum-card-title">
+          <span>② 단원 메시지 붙여넣기</span>
         </div>
         <p class="sum-card-sub">카톡으로 받은 단원 메시지를 붙여넣고 ‘합산에 추가’를 누르세요. 여러 명을 한꺼번에 붙여넣어도 되고, 같은 이름이 다시 들어오면 최신 기록으로 자동 교체돼요.</p>
         <textarea class="sum-textarea" id="sumPasteInput" placeholder="여기에 카톡으로 받은 [레지오활동] 메시지를 붙여넣으세요."></textarea>
@@ -1292,7 +1389,7 @@
 
       <div class="sum-card">
         <div class="sum-card-title">
-          <span>② 집계 현황</span>
+          <span>③ 집계 현황</span>
           <span class="member-detail-meta" id="sumMemberGoal">단원 11명 기준</span>
         </div>
         <div class="sum-stats">
@@ -1311,14 +1408,14 @@
 
       <div class="sum-card">
         <div class="sum-card-title">
-          <span>③ 항목별 합계표</span>
+          <span>④ 항목별 합계표</span>
         </div>
         <div id="sumTableWrap"></div>
       </div>
 
       <div class="sum-card">
         <div class="sum-card-title">
-          <span>④ 단원별 제출 내역</span>
+          <span>⑤ 단원별 제출 내역</span>
         </div>
         <div class="member-detail-list" id="sumMemberDetails"></div>
       </div>
@@ -1379,12 +1476,14 @@
   <div class="modal-backdrop" id="copyModal">
     <div class="modal" role="dialog" aria-modal="true">
       <h2>총무에게 보내기</h2>
-      <p>카톡 공유나 복사를 누르면 내통계에 누적된 뒤 현재 카운팅이 0으로 리셋돼요. 맨 아래 코드는 총무님 앱 자동 합산용이에요.</p>
+      <p>전송(카톡 공유·문자·복사)을 누르면 내통계에 누적된 뒤 현재 카운팅이 0으로 리셋돼요.</p>
+      <div class="recipient-banner empty" id="copyRecipientBanner">지정된 총무가 없어요. (합산 탭에서 지정 가능)</div>
       <label class="modal-label" for="memberNameInput">내 이름 (세례명)</label>
       <input type="text" class="modal-input-text" id="memberNameInput" maxlength="20" placeholder="예: 이문수(베드로)" />
       <textarea id="copyText" readonly></textarea>
       <div class="modal-actions stack">
-        <button type="button" class="bar-btn" id="copyShareBtn">카톡 공유</button>
+        <button type="button" class="bar-btn kakao" id="copyShareBtn">카톡으로 보내기</button>
+        <button type="button" class="bar-btn sms hidden" id="copySmsBtn">문자로 바로 보내기</button>
         <button type="button" class="bar-btn primary" id="copyDoBtn">복사하기</button>
         <button type="button" class="bar-btn" id="copyClose">닫기</button>
       </div>
@@ -1461,6 +1560,7 @@
     const CUSTOM_TITLE_KEY = 'prayer_custom_1_label';
     const CUSTOM_TITLE_PLACEHOLDER = '직접 입력';
     const MEMBER_NAME_KEY = 'legio_member_name';
+    const TREASURER_INFO_KEY = 'legio_treasurer_info';
     const TREASURER_RECORDS_KEY = 'legio_treasurer_records';
     const MY_STATS_KEY = 'legio_my_stats_history';
     const PRAYER_FONT_KEY = 'prayer_font_size';
@@ -1469,7 +1569,102 @@
     let currentPrayerSection = 'start';
     let prayerFontSize = 16;
     let treasurerRecords = {};
+    let treasurerInfo = { name: '', phone: '' };
     let myStatsHistory = [];
+
+    function sanitizePhone(raw) {
+      return String(raw || '').replace(/[^\d+]/g, '');
+    }
+
+    function loadTreasurerInfo() {
+      try {
+        const raw = localStorage.getItem(TREASURER_INFO_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            return {
+              name: String(parsed.name || '').trim(),
+              phone: String(parsed.phone || '').trim()
+            };
+          }
+        }
+      } catch (e) {}
+      return { name: '', phone: '' };
+    }
+
+    function saveTreasurerInfo(info) {
+      treasurerInfo = {
+        name: String((info && info.name) || '').trim(),
+        phone: String((info && info.phone) || '').trim()
+      };
+      try {
+        localStorage.setItem(TREASURER_INFO_KEY, JSON.stringify(treasurerInfo));
+      } catch (e) {}
+    }
+
+    function applyTreasurerFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const nameParam = (params.get('treasurer') || '').trim();
+        const phoneParam = (params.get('tel') || '').trim();
+        if (nameParam || phoneParam) {
+          saveTreasurerInfo({ name: nameParam, phone: phoneParam });
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function renderTreasurerConfig() {
+      const nameEl = document.getElementById('treasurerNameInput');
+      const phoneEl = document.getElementById('treasurerPhoneInput');
+      const statusEl = document.getElementById('treasurerStatus');
+      const bannerEl = document.getElementById('copyRecipientBanner');
+      const shareBtn = document.getElementById('copyShareBtn');
+      const smsBtn = document.getElementById('copySmsBtn');
+
+      if (nameEl) nameEl.value = treasurerInfo.name;
+      if (phoneEl) phoneEl.value = treasurerInfo.phone;
+
+      const hasName = !!treasurerInfo.name;
+      const cleanPhone = sanitizePhone(treasurerInfo.phone);
+      const hasPhone = cleanPhone.length >= 8;
+
+      if (statusEl) {
+        if (hasName && hasPhone) statusEl.textContent = `${treasurerInfo.name} 지정됨`;
+        else if (hasName) statusEl.textContent = `${treasurerInfo.name} 지정됨`;
+        else if (hasPhone) statusEl.textContent = `${treasurerInfo.phone} 지정됨`;
+        else statusEl.textContent = '미지정';
+      }
+
+      if (bannerEl) {
+        if (hasName || hasPhone) {
+          const label = [treasurerInfo.name, treasurerInfo.phone].filter(Boolean).join(' · ');
+          bannerEl.className = 'recipient-banner';
+          bannerEl.textContent = `받는 총무: ${label}`;
+        } else {
+          bannerEl.className = 'recipient-banner empty';
+          bannerEl.textContent = '지정된 총무가 없어요. (합산 탭에서 지정 가능)';
+        }
+      }
+
+      if (shareBtn) {
+        shareBtn.textContent = hasName
+          ? `카톡으로 보내기 (${treasurerInfo.name} 선택)`
+          : '카톡으로 보내기';
+      }
+
+      if (smsBtn) {
+        if (hasPhone) {
+          smsBtn.classList.remove('hidden');
+          smsBtn.textContent = hasName
+            ? `${treasurerInfo.name}께 문자로 바로 보내기`
+            : `문자로 바로 보내기 (${treasurerInfo.phone})`;
+        } else {
+          smsBtn.classList.add('hidden');
+        }
+      }
+    }
 
     function nowTimeStr() {
       const d = new Date();
@@ -2173,10 +2368,17 @@
 
       treasurerRecords = loadTreasurerRecords();
       myStatsHistory = loadMyStatsHistory();
+      treasurerInfo = loadTreasurerInfo();
+      const loadedFromUrl = applyTreasurerFromUrl();
       updateUI();
       highlightTodayMystery();
       renderMyStatsView();
       renderTreasurerView();
+      renderTreasurerConfig();
+      if (loadedFromUrl) {
+        const label = [treasurerInfo.name, treasurerInfo.phone].filter(Boolean).join(' ');
+        setTimeout(() => showToast(`총무 자동 지정: ${label}`), 250);
+      }
 
       try {
         const savedSize = parseInt(localStorage.getItem(PRAYER_FONT_KEY), 10);
@@ -2206,6 +2408,43 @@
         renderMyStatsView();
         document.getElementById('myStatsResetModal').classList.remove('open');
         showToast('내통계 누적치를 모두 리셋했어요');
+      });
+
+      // 총무 지정 이벤트
+      document.getElementById('treasurerSaveBtn').addEventListener('click', () => {
+        const name = document.getElementById('treasurerNameInput').value.trim();
+        const phone = document.getElementById('treasurerPhoneInput').value.trim();
+        if (!name && !phone) {
+          showToast('총무 이름이나 휴대폰 번호를 입력해 주세요');
+          return;
+        }
+        saveTreasurerInfo({ name, phone });
+        renderTreasurerConfig();
+        const label = [name, phone].filter(Boolean).join(' ');
+        showToast(`총무 지정 완료: ${label}`);
+      });
+
+      document.getElementById('treasurerClearBtn').addEventListener('click', () => {
+        saveTreasurerInfo({ name: '', phone: '' });
+        renderTreasurerConfig();
+        showToast('총무 지정을 해제했어요');
+      });
+
+      document.getElementById('treasurerLinkBtn').addEventListener('click', () => {
+        const name = document.getElementById('treasurerNameInput').value.trim() || treasurerInfo.name;
+        const phone = document.getElementById('treasurerPhoneInput').value.trim() || treasurerInfo.phone;
+        if (!name && !phone) {
+          showToast('먼저 총무 이름이나 번호를 입력해 주세요');
+          return;
+        }
+        saveTreasurerInfo({ name, phone });
+        renderTreasurerConfig();
+        const base = window.location.origin + window.location.pathname;
+        const params = new URLSearchParams();
+        if (name) params.set('treasurer', name);
+        if (phone) params.set('tel', phone);
+        const shareUrl = `${base}?${params.toString()}`;
+        copyTextToClipboard(shareUrl, '총무 지정 링크를 복사했어요! 단톡방에 공유하세요');
       });
 
       // 총무 합산 이벤트
@@ -2360,7 +2599,22 @@
       document.getElementById('copyReportBtn').addEventListener('click', () => {
         memberNameInput.value = loadMemberName();
         document.getElementById('copyText').value = buildSummaryText();
+        renderTreasurerConfig();
         document.getElementById('copyModal').classList.add('open');
+      });
+
+      document.getElementById('copySmsBtn').addEventListener('click', () => {
+        const cleanPhone = sanitizePhone(treasurerInfo.phone);
+        if (cleanPhone.length < 8) {
+          showToast('합산 탭에서 총무 휴대폰 번호를 먼저 입력해 주세요');
+          return;
+        }
+        const text = buildSummaryText();
+        document.getElementById('copyText').value = text;
+        const archived = archiveCurrentCountsToMyStats();
+        document.getElementById('copyModal').classList.remove('open');
+        showToast(archived ? '문자 앱을 열었어요! 내통계 누적 후 리셋 완료' : '문자 앱을 열었어요!');
+        window.location.href = `sms:${cleanPhone}?body=${encodeURIComponent(text)}`;
       });
 
       document.getElementById('copyDoBtn').addEventListener('click', () => {
