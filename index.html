@@ -1425,20 +1425,7 @@
 
       <div class="sum-card">
         <div class="sum-card-title">
-          <span>② 단원 메시지 붙여넣기</span>
-        </div>
-        <p class="sum-card-sub">카톡의 <strong>자동 합산 링크</strong>를 누르거나 붙여넣으면 <strong>전체 단원 활동이 합쳐져서 누적</strong>돼요. (같은 링크를 실수로 두 번 눌러도 중복되지 않아요.)</p>
-        <textarea class="sum-textarea" id="sumPasteInput" placeholder="여기에 카톡으로 받은 [레지오활동] 메시지나 자동 합산 링크를 붙여넣으세요."></textarea>
-        <div class="sum-actions">
-          <button type="button" class="bar-btn" id="sumPasteClearBtn" style="flex:0.75;">지우기</button>
-          <button type="button" class="bar-btn" id="sumClipboardBtn" style="flex:1.25;">클립보드 바로 합산</button>
-          <button type="button" class="bar-btn primary" id="sumImportBtn" style="flex:1;">합산에 추가</button>
-        </div>
-      </div>
-
-      <div class="sum-card">
-        <div class="sum-card-title">
-          <span>③ 전체 항목별 누적표</span>
+          <span>② 전체 항목별 누적표</span>
           <span class="member-detail-meta" id="sumMemberGoal">단원 11명 기준</span>
         </div>
         <div id="sumTableWrap"></div>
@@ -1446,7 +1433,7 @@
 
       <div class="sum-card">
         <div class="sum-card-title">
-          <span>④ 단원별 제출 내역</span>
+          <span>③ 단원별 제출 내역</span>
         </div>
         <div class="member-detail-list" id="sumMemberDetails"></div>
       </div>
@@ -2656,43 +2643,6 @@
       });
 
       // 총무 합산 이벤트
-      document.getElementById('sumPasteClearBtn').addEventListener('click', () => {
-        document.getElementById('sumPasteInput').value = '';
-      });
-
-      document.getElementById('sumClipboardBtn').addEventListener('click', () => {
-        if (!navigator.clipboard || !navigator.clipboard.readText) {
-          showToast('이 환경에서는 클립보드 자동 읽기가 안 돼요. 아래 칸에 붙여넣어 주세요');
-          return;
-        }
-        navigator.clipboard.readText().then((clipText) => {
-          const parsed = parseLegioMessages(clipText);
-          if (parsed.length === 0) {
-            showToast('클립보드에 자동 합산 링크나 #LEGIO1 코드가 없어요');
-            return;
-          }
-          const { added, accumulated, skipped } = importLegioRecords(parsed);
-          document.getElementById('sumPasteInput').value = '';
-          const skipTxt = skipped > 0 ? ` · 중복 제외 ${skipped}건` : '';
-          showToast(`클립보드 반영! 신규 ${added}명 · 누적 ${accumulated}건${skipTxt}`);
-        }).catch(() => {
-          showToast('클립보드 권한이 허용되지 않았어요. 아래 칸에 붙여넣어 주세요');
-        });
-      });
-
-      document.getElementById('sumImportBtn').addEventListener('click', () => {
-        const raw = document.getElementById('sumPasteInput').value;
-        const parsed = parseLegioMessages(raw);
-        if (parsed.length === 0) {
-          showToast('인식할 수 있는 자동 합산 링크나 #LEGIO1 코드가 없어요');
-          return;
-        }
-        const { added, accumulated, skipped } = importLegioRecords(parsed);
-        document.getElementById('sumPasteInput').value = '';
-        const skipTxt = skipped > 0 ? ` · 중복 제외 ${skipped}건` : '';
-        showToast(`신규 ${added}명 · 누적 ${accumulated}건${skipTxt}`);
-      });
-
       document.getElementById('sumResetBtn').addEventListener('click', () => {
         document.getElementById('sumResetModal').classList.add('open');
       });
