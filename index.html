@@ -1134,6 +1134,43 @@
       display: none;
     }
 
+    .inapp-banner {
+      display: none;
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #FFF8E1;
+      border: 1.5px solid #F6D365;
+      color: #5C4300;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    .inapp-banner.open {
+      display: block;
+    }
+
+    .inapp-banner-text {
+      margin: 0 0 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+
+    .inapp-banner-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: #2563EB;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
   </style>
 </head>
 <body>
@@ -1147,6 +1184,11 @@
         총 <span class="num" id="totalCount">0</span>회
       </div>
     </header>
+
+    <div class="inapp-banner" id="inAppBanner" role="alert">
+      <p class="inapp-banner-text" id="inAppBannerText"></p>
+      <a class="inapp-banner-btn" id="inAppOpenBtn" href="#">기본 브라우저로 열기 (저장)</a>
+    </div>
 
     <nav class="main-tabs" role="tablist" aria-label="화면 전환">
       <button type="button" class="main-tab active" id="tabActivity" role="tab" aria-selected="true" aria-controls="activityView">
@@ -2543,6 +2585,39 @@
       showToast('엑셀(CSV) 파일을 저장했어요');
     }
 
+    function isKakaoInApp() {
+      return /kakaotalk/i.test(navigator.userAgent || '');
+    }
+
+    function buildKakaoExternalUrl(targetUrl) {
+      return 'kakaotalk://web/openExternal?url=' + encodeURIComponent(targetUrl);
+    }
+
+    function setupKakaoInAppRedirect() {
+      if (!isKakaoInApp()) return false;
+      const banner = document.getElementById('inAppBanner');
+      const textEl = document.getElementById('inAppBannerText');
+      const btnEl = document.getElementById('inAppOpenBtn');
+      const currentUrl = window.location.href;
+      const externalUrl = buildKakaoExternalUrl(currentUrl);
+      if (btnEl) btnEl.href = externalUrl;
+      const params = new URLSearchParams(window.location.search);
+      const hasAddOrTreasurer = params.has('add') || params.has('treasurer') || params.has('tel');
+      if (textEl) {
+        textEl.textContent = hasAddOrTreasurer
+          ? '카톡 안에서는 바탕화면 앱과 저장소가 달라요. 기본 브라우저로 열어서 저장할게요. 자동으로 안 열리면 아래 버튼을 눌러 주세요.'
+          : '카톡 내부 브라우저에서 열렸어요. 바탕화면 앱과 같은 누적표를 보려면 아래 버튼으로 기본 브라우저에서 열어 주세요.';
+      }
+      if (banner) banner.classList.add('open');
+      if (hasAddOrTreasurer) {
+        try {
+          window.location.href = externalUrl;
+        } catch (e) {}
+        return true;
+      }
+      return false;
+    }
+
     function init() {
       const primaryGrid = document.getElementById('primaryGrid');
 
@@ -2555,8 +2630,9 @@
       loadTreasurerCustomRows();
       myStatsHistory = loadMyStatsHistory();
       treasurerInfo = loadTreasurerInfo();
-      const loadedFromUrl = applyTreasurerFromUrl();
-      const autoAdded = applyAddFromUrl();
+      const redirectingToExternal = setupKakaoInAppRedirect();
+      const loadedFromUrl = redirectingToExternal ? false : applyTreasurerFromUrl();
+      const autoAdded = redirectingToExternal ? null : applyAddFromUrl();
       updateUI();
       highlightTodayMystery();
       renderMyStatsView();
