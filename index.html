@@ -2406,11 +2406,6 @@
         tbody.appendChild(tr);
       });
 
-      const totalValTd = document.createElement('td');
-      const updateTotalRow = () => {
-        totalValTd.textContent = `${grandTotal + getCustomRowsTotal()}회`;
-      };
-
       treasurerCustomRows.forEach((row, idx) => {
         const tr = document.createElement('tr');
         tr.className = 'sum-custom-row';
@@ -2440,7 +2435,6 @@
           const n = Math.max(0, parseInt(valInput.value, 10) || 0);
           treasurerCustomRows[idx].value = n;
           saveTreasurerCustomRows();
-          updateTotalRow();
         });
         tdVal.appendChild(valInput);
 
@@ -2448,13 +2442,6 @@
         tbody.appendChild(tr);
       });
 
-      const totalTr = document.createElement('tr');
-      totalTr.className = 'total-row';
-      const totalLabelTd = document.createElement('td');
-      totalLabelTd.textContent = `총합 (${memberList.length}명)`;
-      updateTotalRow();
-      totalTr.append(totalLabelTd, totalValTd);
-      tbody.appendChild(totalTr);
       table.appendChild(tbody);
 
       tableWrap.innerHTML = '';
