@@ -1145,21 +1145,17 @@
           <span class="member-detail-meta" id="myStatsMeta">보낼 때마다 자동 누적</span>
         </div>
         <p class="sum-card-sub">활동 탭에서 ‘총무에게 보내기’로 복사하거나 카톡 공유하면 현재 카운팅이 0으로 리셋되고, 보낸 활동내역이 이곳에 누적돼요.</p>
-        <div class="sum-stats">
+        <div class="sum-stats" style="grid-template-columns:1fr;">
           <div class="sum-stat-box">
             <div class="sum-stat-label">제출 횟수</div>
             <div class="sum-stat-value" id="myStatsSendCount">0회</div>
-          </div>
-          <div class="sum-stat-box gold">
-            <div class="sum-stat-label">누적 총합</div>
-            <div class="sum-stat-value" id="myStatsGrandTotal">0회</div>
           </div>
         </div>
       </div>
 
       <div class="sum-card">
         <div class="sum-card-title">
-          <span>② 항목별 누적 합계</span>
+          <span>② 항목별 누적</span>
         </div>
         <div id="myStatsTableWrap"></div>
       </div>
@@ -1393,7 +1389,7 @@
         <div class="sum-card-title">
           <span>② 단원 메시지 붙여넣기</span>
         </div>
-        <p class="sum-card-sub">카톡의 <strong>자동 합산 링크</strong>를 누르면 바로 합산돼요. 복사해 둔 메시지가 있으면 <strong>클립보드 바로 합산</strong>을 눌러도 되고, 아래 칸에 여러 명을 한꺼번에 붙여넣을 수도 있어요.</p>
+        <p class="sum-card-sub">카톡의 <strong>자동 합산 링크</strong>를 누르거나 붙여넣으면 <strong>전체 단원 활동이 합쳐져서 누적</strong>돼요. (같은 링크를 실수로 두 번 눌러도 중복되지 않아요.)</p>
         <textarea class="sum-textarea" id="sumPasteInput" placeholder="여기에 카톡으로 받은 [레지오활동] 메시지나 자동 합산 링크를 붙여넣으세요."></textarea>
         <div class="sum-actions">
           <button type="button" class="bar-btn" id="sumPasteClearBtn" style="flex:0.75;">지우기</button>
@@ -1404,7 +1400,7 @@
 
       <div class="sum-card">
         <div class="sum-card-title">
-          <span>③ 집계 현황</span>
+          <span>③ 전체 단원 누적 현황</span>
           <span class="member-detail-meta" id="sumMemberGoal">단원 11명 기준</span>
         </div>
         <div class="sum-stats">
@@ -1413,7 +1409,7 @@
             <div class="sum-stat-value" id="sumMemberCount">0명</div>
           </div>
           <div class="sum-stat-box gold">
-            <div class="sum-stat-label">전체 합계</div>
+            <div class="sum-stat-label">전체 누적</div>
             <div class="sum-stat-value" id="sumGrandTotal">0회</div>
           </div>
         </div>
@@ -1423,7 +1419,7 @@
 
       <div class="sum-card">
         <div class="sum-card-title">
-          <span>④ 항목별 합계표</span>
+          <span>④ 전체 항목별 누적표</span>
         </div>
         <div id="sumTableWrap"></div>
       </div>
@@ -1720,26 +1716,22 @@
 
     function renderMyStatsView() {
       const sendCountEl = document.getElementById('myStatsSendCount');
-      const grandTotalEl = document.getElementById('myStatsGrandTotal');
       const tableWrap = document.getElementById('myStatsTableWrap');
       const historyList = document.getElementById('myStatsHistoryList');
-      if (!sendCountEl || !grandTotalEl || !tableWrap || !historyList) return;
+      if (!sendCountEl || !tableWrap || !historyList) return;
 
       const totals = {};
-      let grandTotal = 0;
       myStatsHistory.forEach((rec) => {
         if (!rec || !rec.items || typeof rec.items !== 'object') return;
         Object.entries(rec.items).forEach(([k, v]) => {
           const num = parseInt(v, 10);
           if (!Number.isNaN(num) && num > 0) {
             totals[k] = (totals[k] || 0) + num;
-            grandTotal += num;
           }
         });
       });
 
       sendCountEl.textContent = `${myStatsHistory.length}회`;
-      grandTotalEl.textContent = `${grandTotal}회`;
 
       tableWrap.innerHTML = '';
       const orderedKeys = [];
@@ -1779,14 +1771,6 @@
           tr.append(td1, td2);
           tbody.appendChild(tr);
         });
-        const totalTr = document.createElement('tr');
-        totalTr.className = 'total-row';
-        const t1 = document.createElement('td');
-        t1.textContent = '누적 합계';
-        const t2 = document.createElement('td');
-        t2.textContent = `${grandTotal}회`;
-        totalTr.append(t1, t2);
-        tbody.appendChild(totalTr);
 
         table.appendChild(tbody);
         tableWrap.appendChild(table);
@@ -2147,6 +2131,7 @@
       const payload = {
         n: memberName,
         d: dateStr,
+        s: Date.now().toString(36),
         i: payloadItems
       };
 
@@ -2181,12 +2166,45 @@
       if (!obj || typeof obj !== 'object' || !obj.i || typeof obj.i !== 'object') return null;
       const name = String(obj.n || '').trim() || '이름미입력';
       const date = String(obj.d || todayISO()).trim();
+      const sid = obj.s ? String(obj.s).trim() : '';
       const cleanItems = {};
       Object.entries(obj.i).forEach(([k, v]) => {
         const num = parseInt(v, 10);
         if (!Number.isNaN(num) && num > 0) cleanItems[k] = num;
       });
-      return { name, date, items: cleanItems };
+      return { name, date, sid, items: cleanItems };
+    }
+
+    function mergeTreasurerRecord(rec) {
+      const existing = treasurerRecords[rec.name];
+      if (!existing) {
+        treasurerRecords[rec.name] = {
+          name: rec.name,
+          date: rec.date,
+          items: { ...rec.items },
+          submitCount: 1,
+          seenIds: rec.sid ? [rec.sid] : []
+        };
+        return 'added';
+      }
+      const seenIds = Array.isArray(existing.seenIds) ? existing.seenIds.slice() : [];
+      if (rec.sid && seenIds.includes(rec.sid)) {
+        return 'duplicate';
+      }
+      const mergedItems = { ...(existing.items || {}) };
+      Object.entries(rec.items || {}).forEach(([k, v]) => {
+        const num = parseInt(v, 10) || 0;
+        if (num > 0) mergedItems[k] = (parseInt(mergedItems[k], 10) || 0) + num;
+      });
+      if (rec.sid) seenIds.push(rec.sid);
+      treasurerRecords[rec.name] = {
+        name: rec.name,
+        date: rec.date || existing.date,
+        items: mergedItems,
+        submitCount: (parseInt(existing.submitCount, 10) || 1) + 1,
+        seenIds: seenIds.slice(-100)
+      };
+      return 'accumulated';
     }
 
     function applyAddFromUrl() {
@@ -2197,9 +2215,8 @@
         const obj = decodePayloadBase64Url(addParam);
         const rec = normalizeLegioRecord(obj);
         if (!rec) return null;
-        const existed = !!treasurerRecords[rec.name];
-        treasurerRecords[rec.name] = rec;
-        saveTreasurerRecords();
+        const status = mergeTreasurerRecord(rec);
+        if (status !== 'duplicate') saveTreasurerRecords();
         const total = Object.values(rec.items).reduce((s, v) => s + (parseInt(v, 10) || 0), 0);
         try {
           params.delete('add');
@@ -2207,7 +2224,7 @@
           const nextUrl = window.location.pathname + (nextQs ? `?${nextQs}` : '') + window.location.hash;
           window.history.replaceState({}, '', nextUrl);
         } catch (e) {}
-        return { name: rec.name, total, existed };
+        return { name: rec.name, total, status };
       } catch (e) {
         return null;
       }
@@ -2244,15 +2261,17 @@
 
     function importLegioRecords(parsed) {
       let added = 0;
-      let updated = 0;
+      let accumulated = 0;
+      let skipped = 0;
       parsed.forEach((rec) => {
-        if (treasurerRecords[rec.name]) updated += 1;
-        else added += 1;
-        treasurerRecords[rec.name] = rec;
+        const status = mergeTreasurerRecord(rec);
+        if (status === 'added') added += 1;
+        else if (status === 'accumulated') accumulated += 1;
+        else skipped += 1;
       });
       saveTreasurerRecords();
       renderTreasurerView();
-      return { added, updated };
+      return { added, accumulated, skipped };
     }
 
     function computeTreasurerTotals() {
@@ -2367,7 +2386,10 @@
             card.className = 'member-detail-item';
             const head = document.createElement('div');
             head.className = 'member-detail-head';
-            head.innerHTML = `<span>${rec.name}</span><span class="member-detail-meta">${rec.date || ''} · ${recTotal}회</span>`;
+            const countLabel = (parseInt(rec.submitCount, 10) || 1) > 1
+              ? `누적 ${rec.submitCount}회 · `
+              : '';
+            head.innerHTML = `<span>${rec.name}</span><span class="member-detail-meta">${countLabel}${rec.date || ''} · ${recTotal}회</span>`;
             const body = document.createElement('div');
             body.className = 'member-detail-body';
             body.textContent = entries.length > 0
@@ -2451,8 +2473,12 @@
       renderTreasurerConfig();
       if (autoAdded) {
         setMainTab('sum');
-        const actionWord = autoAdded.existed ? '갱신' : '자동 합산';
-        setTimeout(() => showToast(`${autoAdded.name} 님 기록을 ${actionWord}했어요 (총 ${autoAdded.total}회)`), 250);
+        const msg = autoAdded.status === 'duplicate'
+          ? `${autoAdded.name} 님 기록은 이미 누적돼 있어요`
+          : autoAdded.status === 'accumulated'
+            ? `${autoAdded.name} 님 기록을 누적했어요 (+${autoAdded.total}회)`
+            : `${autoAdded.name} 님 기록을 추가했어요 (${autoAdded.total}회)`;
+        setTimeout(() => showToast(msg), 250);
       } else if (loadedFromUrl) {
         const label = [treasurerInfo.name, treasurerInfo.phone].filter(Boolean).join(' ');
         setTimeout(() => showToast(`총무 자동 지정: ${label}`), 250);
@@ -2541,9 +2567,10 @@
             showToast('클립보드에 자동 합산 링크나 #LEGIO1 코드가 없어요');
             return;
           }
-          const { added, updated } = importLegioRecords(parsed);
+          const { added, accumulated, skipped } = importLegioRecords(parsed);
           document.getElementById('sumPasteInput').value = '';
-          showToast(`클립보드 합산 완료! 추가 ${added}명 · 업데이트 ${updated}명`);
+          const skipTxt = skipped > 0 ? ` · 중복 제외 ${skipped}건` : '';
+          showToast(`클립보드 반영! 신규 ${added}명 · 누적 ${accumulated}건${skipTxt}`);
         }).catch(() => {
           showToast('클립보드 권한이 허용되지 않았어요. 아래 칸에 붙여넣어 주세요');
         });
@@ -2556,9 +2583,10 @@
           showToast('인식할 수 있는 자동 합산 링크나 #LEGIO1 코드가 없어요');
           return;
         }
-        const { added, updated } = importLegioRecords(parsed);
+        const { added, accumulated, skipped } = importLegioRecords(parsed);
         document.getElementById('sumPasteInput').value = '';
-        showToast(`새로 추가 ${added}명 · 업데이트 ${updated}명`);
+        const skipTxt = skipped > 0 ? ` · 중복 제외 ${skipped}건` : '';
+        showToast(`신규 ${added}명 · 누적 ${accumulated}건${skipTxt}`);
       });
 
       document.getElementById('sumResetBtn').addEventListener('click', () => {
