@@ -1491,15 +1491,13 @@
   <div class="modal-backdrop" id="copyModal">
     <div class="modal" role="dialog" aria-modal="true">
       <h2>총무에게 보내기</h2>
-      <p>전송(카톡 공유·문자·복사)을 누르면 내통계에 누적된 뒤 현재 카운팅이 0으로 리셋돼요.</p>
+      <p>카톡으로 보내기를 누르면 내통계에 누적된 뒤 현재 카운팅이 0으로 리셋돼요.</p>
       <div class="recipient-banner empty" id="copyRecipientBanner">지정된 총무가 없어요. (합산 탭에서 지정 가능)</div>
       <label class="modal-label" for="memberNameInput">내 이름 (세례명)</label>
       <input type="text" class="modal-input-text" id="memberNameInput" maxlength="20" placeholder="예: 이문수(베드로)" />
       <textarea id="copyText" readonly></textarea>
       <div class="modal-actions stack">
         <button type="button" class="bar-btn kakao" id="copyShareBtn">카톡으로 보내기</button>
-        <button type="button" class="bar-btn sms hidden" id="copySmsBtn">문자로 바로 보내기</button>
-        <button type="button" class="bar-btn primary" id="copyDoBtn">복사하기</button>
         <button type="button" class="bar-btn" id="copyClose">닫기</button>
       </div>
     </div>
@@ -1636,7 +1634,6 @@
       const statusEl = document.getElementById('treasurerStatus');
       const bannerEl = document.getElementById('copyRecipientBanner');
       const shareBtn = document.getElementById('copyShareBtn');
-      const smsBtn = document.getElementById('copySmsBtn');
 
       if (nameEl) nameEl.value = treasurerInfo.name;
       if (phoneEl) phoneEl.value = treasurerInfo.phone;
@@ -1667,18 +1664,6 @@
         shareBtn.textContent = hasName
           ? `카톡으로 보내기 (${treasurerInfo.name} 선택)`
           : '카톡으로 보내기';
-      }
-
-      if (smsBtn) {
-        if (hasPhone) {
-          smsBtn.classList.remove('hidden');
-          smsBtn.textContent = hasName
-            ? `${treasurerInfo.name}께 문자로 바로 보내기`
-            : `문자로 바로 보내기 (${treasurerInfo.phone})`;
-        } else {
-          smsBtn.classList.add('hidden');
-          smsBtn.textContent = '문자로 바로 보내기';
-        }
       }
     }
 
@@ -2705,33 +2690,6 @@
         document.getElementById('copyText').value = buildSummaryText();
         renderTreasurerConfig();
         document.getElementById('copyModal').classList.add('open');
-      });
-
-      document.getElementById('copySmsBtn').addEventListener('click', () => {
-        const cleanPhone = sanitizePhone(treasurerInfo.phone);
-        if (cleanPhone.length < 8) {
-          showToast('합산 탭에서 총무 휴대폰 번호를 먼저 입력해 주세요');
-          return;
-        }
-        const text = buildSummaryText();
-        document.getElementById('copyText').value = text;
-        const archived = archiveCurrentCountsToMyStats();
-        document.getElementById('copyModal').classList.remove('open');
-        showToast(archived ? '문자 앱을 열었어요! 내통계 누적 후 리셋 완료' : '문자 앱을 열었어요!');
-        window.location.href = `sms:${cleanPhone}?body=${encodeURIComponent(text)}`;
-      });
-
-      document.getElementById('copyDoBtn').addEventListener('click', () => {
-        const text = buildSummaryText();
-        document.getElementById('copyText').value = text;
-        const archived = archiveCurrentCountsToMyStats();
-        copyTextToClipboard(
-          text,
-          archived ? '복사 완료! 내통계 누적 후 카운팅을 리셋했어요' : '복사했어요! (기록된 활동이 없어 리셋하지 않았어요)'
-        );
-        if (archived) {
-          document.getElementById('copyModal').classList.remove('open');
-        }
       });
 
       document.getElementById('copyShareBtn').addEventListener('click', () => {
